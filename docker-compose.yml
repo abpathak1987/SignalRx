@@ -1,0 +1,44 @@
+name: signalrx
+
+# docker compose up -d                         SQL Server only, for local development
+# docker compose --profile app up -d --build   the whole stack
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Copy .env.example to .env and set MSSQL_SA_PASSWORD}
+    ports:
+      - "127.0.0.1:1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  api:
+    profiles: [app]
+    build: ./backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__SignalRx: "Server=sqlserver;Database=SignalRx;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+    ports:
+      - "127.0.0.1:5049:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  web:
+    profiles: [app]
+    build: ./frontend
+    ports:
+      - "127.0.0.1:4200:8080"
+    depends_on:
+      - api
+
+volumes:
+  sqlserver-data:

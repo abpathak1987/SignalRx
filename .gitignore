@@ -1,0 +1,23 @@
+# Stack-specific rules live in backend/.gitignore and frontend/.gitignore.
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pfx
+*.key
+*.pem
+appsettings.Local.json
+
+# Editors
+.vs/
+.idea/
+*.swp
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

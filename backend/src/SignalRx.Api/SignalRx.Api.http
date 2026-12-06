@@ -1,0 +1,7 @@
+@SignalRx.Api_HostAddress = http://localhost:5049
+
+GET {{SignalRx.Api_HostAddress}}/health/live
+
+###
+
+GET {{SignalRx.Api_HostAddress}}/health/ready

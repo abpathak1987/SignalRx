@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SignalRx.Api/SignalRx.Api.csproj" />
+    <Project Path="src/SignalRx.Application/SignalRx.Application.csproj" />
+    <Project Path="src/SignalRx.Domain/SignalRx.Domain.csproj" />
+    <Project Path="src/SignalRx.Infrastructure/SignalRx.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SignalRx.Api.Tests/SignalRx.Api.Tests.csproj" />
+  </Folder>
+</Solution>
