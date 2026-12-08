@@ -11,6 +11,7 @@ Last updated: 8 December 2026. Keep this short and current: move finished work u
 | Navigation | Left panel with all sections and dropdowns, collapsible, admin sections hidden from members |
 | Organizations > Users | See members, invite, copy the link, cancel an invitation |
 | Elements > Lists | Overview with search, type tabs, sorting, column picker; create, edit, delete. **Lists have no values yet.** |
+| API | Swagger UI at http://localhost:5049/swagger, in Development only |
 
 Every other link in the panel opens a "not built yet" page.
 

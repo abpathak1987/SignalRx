@@ -22,6 +22,11 @@ Accounts are by invitation. To try it, invite `lena@northwind.example` under Org
 private window and continue with the Northwind login; the password is `Northwind-Passw0rd!`. `nina@northwind.example` is there to try
 without an invitation. http://contoso.localhost:4200 is a client without single sign-on; its admin is `admin@contoso.example` / `Demo-Passw0rd!`.
 
+## Browse the API
+
+Open http://localhost:5049/swagger (Development only). Most endpoints need a login: run `POST /api/auth/login` with
+"Try it out" and the demo login. The browser keeps the session, so the other endpoints then work too.
+
 ## Develop locally
 
 Needs the .NET 11 SDK and Node 26.

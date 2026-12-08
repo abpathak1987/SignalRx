@@ -76,6 +76,7 @@ if (isInviteAdmin)
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "Signal Rx"));
 
     // Development only: creates the database and applies migrations.
     // Other environments should apply migrations as an explicit deployment step.
