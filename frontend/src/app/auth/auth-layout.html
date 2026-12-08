@@ -1,0 +1,37 @@
+<div class="art" aria-hidden="true">
+  <svg viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice">
+    <g class="rings">
+      <circle cx="610" cy="430" r="70" />
+      <circle cx="610" cy="430" r="150" />
+      <circle cx="610" cy="430" r="250" />
+      <circle cx="610" cy="430" r="370" />
+    </g>
+    <polyline
+      class="noise"
+      points="-20,480 60,480 110,360 170,590 230,390 290,540 340,440 390,470"
+    />
+    <line class="signal" x1="390" y1="470" x2="610" y2="430" />
+    <circle class="point" cx="610" cy="430" r="20" />
+  </svg>
+</div>
+
+<main>
+  <div class="content">
+    @if (client(); as client) {
+      <div class="logos">
+        @if (client.logoUrl) {
+          <img [src]="client.logoUrl" [alt]="client.name" />
+        } @else {
+          <strong>{{ client.name }}</strong>
+        }
+        <span class="plus" aria-hidden="true">+</span>
+        <app-logo role="img" aria-label="Signal Rx" />
+      </div>
+    } @else {
+      <app-logo class="logo" role="img" aria-label="Signal Rx" />
+    }
+    <h1>{{ heading() }}</h1>
+    <p class="tagline">{{ tagline() }}</p>
+    <ng-content />
+  </div>
+</main>

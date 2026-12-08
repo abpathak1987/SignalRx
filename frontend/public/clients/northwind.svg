@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 48" role="img" aria-label="Northwind Pharma">
+  <circle cx="24" cy="24" r="22" fill="#5b3a8c" />
+  <path d="M24 8l6 18-6-4-6 4z" fill="#fff" />
+  <path d="M24 40l-6-10 6-4 6 4z" fill="#fff" opacity=".55" />
+  <g font-family="Arial, sans-serif" fill="#5b3a8c">
+    <text x="54" y="24" font-size="20" font-weight="700">Northwind</text>
+    <text x="54" y="41" font-size="14">Pharma</text>
+  </g>
+</svg>

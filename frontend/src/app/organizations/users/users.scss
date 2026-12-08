@@ -1,0 +1,43 @@
+:host {
+  display: block;
+  max-width: 60rem;
+}
+
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 1rem;
+
+  .email {
+    flex: 1 1 16rem;
+  }
+
+  .button {
+    // Lines up with the inputs, below their labels.
+    margin: 1.5625rem 0 1rem;
+  }
+}
+
+.created label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.link {
+  display: flex;
+  gap: 0.5rem;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.625rem 0.75rem;
+    font: inherit;
+    border: var(--border-width) solid var(--color-input-border);
+    border-radius: var(--radius);
+  }
+}
+
+.actions {
+  text-align: right;
+}

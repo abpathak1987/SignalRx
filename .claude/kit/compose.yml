@@ -1,0 +1,52 @@
+# Tool containers for the kit, layered over docker-compose.yml by kit.sh.
+# Paths are relative to the repository root.
+services:
+  dotnet:
+    image: mcr.microsoft.com/dotnet/sdk:11.0
+    profiles: [tools]
+    user: ${KIT_USER}
+    working_dir: /source
+    entrypoint: [dotnet]
+    environment:
+      HOME: /cache
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+      # A separate database, so integration tests never touch the demo data.
+      ConnectionStrings__SignalRx: "Server=sqlserver;Database=SignalRxTests;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+    volumes:
+      - ./backend:/source
+      - ${KIT_CACHE}:/cache
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  npm:
+    image: node:26
+    profiles: [tools]
+    user: ${KIT_USER}
+    working_dir: /source
+    entrypoint: [npm]
+    environment:
+      HOME: /cache
+      NG_CLI_ANALYTICS: "false"
+    volumes:
+      - ./frontend:/source
+      - ${KIT_CACHE}:/cache
+
+  e2e:
+    # Keep this tag equal to the @playwright/test version in qa/package.json.
+    image: mcr.microsoft.com/playwright:v1.65.2-noble
+    profiles: [tools]
+    user: ${KIT_USER}
+    init: true
+    ipc: host
+    # Shares the web container's network, so the browser sees the app on localhost like a user does.
+    network_mode: service:web
+    working_dir: /qa
+    entrypoint: [sh, -c, 'npm ci --silent --no-audit --no-fund && exec npx playwright test "$$@"', playwright]
+    environment:
+      HOME: /cache
+      BASE_URL: http://localhost:8080
+    volumes:
+      - ./qa:/qa
+      - ${KIT_CACHE}:/cache
