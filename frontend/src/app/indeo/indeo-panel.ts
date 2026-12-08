@@ -3,25 +3,27 @@ import {
   ElementRef,
   afterNextRender,
   afterRenderEffect,
+  computed,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
+import { Auth } from '../auth/auth';
 import { Indeo, IndeoDraft } from './indeo';
+import { IndeoIcon } from './indeo-icon';
 
 /** The conversation with the assistant, beside the page or, on a small screen, over it. */
 @Component({
   selector: 'app-indeo-panel',
+  imports: [IndeoIcon],
   templateUrl: './indeo-panel.html',
   styleUrl: './indeo-panel.scss',
   host: { '(keydown.escape)': 'indeo.isOpen.set(false)' },
 })
 export class IndeoPanel {
   protected readonly indeo = inject(Indeo);
-  protected readonly examples = [
-    'Add a list named Country with India, USA, UK, France and Japan',
-    'Make a pattern for email codes: EML, the brand, the date and a 4-digit number',
-  ];
+  private readonly user = inject(Auth).user;
+  protected readonly firstName = computed(() => this.user()?.name.split(' ')[0]);
   protected readonly question = signal('');
 
   private readonly input = viewChild<ElementRef<HTMLTextAreaElement>>('input');
@@ -55,11 +57,6 @@ export class IndeoPanel {
     const { shiftKey, isComposing } = event as KeyboardEvent;
     // Some keyboards use Enter to choose a character.
     if (!shiftKey && !isComposing) this.send(event);
-  }
-
-  protected useExample(example: string) {
-    this.question.set(example);
-    this.input()?.nativeElement.focus();
   }
 
   protected startAgain() {

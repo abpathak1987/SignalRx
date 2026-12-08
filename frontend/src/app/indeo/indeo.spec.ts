@@ -265,7 +265,7 @@ describe('Indeo', () => {
     expect(next.request.body.earlier).toEqual([{ question: 'Hello', answer: 'Hi.' }]);
     await click('indeo-clear');
     expect(next.cancelled).toBe(true);
-    expect(byTestId('indeo-log').textContent).not.toContain('Hello');
+    expect(byTestId('indeo-log').textContent).not.toContain('And now?');
   });
 
   it('forgets the conversation when the user logs out', async () => {

@@ -26,8 +26,8 @@ function countryDraft() {
 
 async function askForCountries(page: Page) {
   await page.getByTestId('indeo-toggle').click();
-  await page.getByTestId('indeo-example').first().click();
   await expect(page.getByTestId('indeo-question')).toBeFocused();
+  await page.keyboard.type('Add a list named Country with India, USA, UK, France and Japan');
   await page.keyboard.press('Enter');
 }
 
@@ -69,7 +69,8 @@ test('an admin has Indeo fill in a pattern, then saves it', async ({ page }) => 
   await script(page, { answer: 'Here is the pattern.', list: null, pattern, isNew: true });
   await logIn(page, contosoAdmin);
   await page.getByTestId('indeo-toggle').click();
-  await page.getByTestId('indeo-example').last().click();
+  await expect(page.getByTestId('indeo-question')).toBeFocused();
+  await page.keyboard.type('Make a pattern for email codes');
   await page.keyboard.press('Enter');
 
   await expect(page).toHaveURL(/\/elements\/patterns\/create$/);

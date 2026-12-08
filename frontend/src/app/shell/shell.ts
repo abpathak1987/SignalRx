@@ -10,13 +10,14 @@ import {
 import { Router, RouterOutlet } from '@angular/router';
 import { Auth } from '../auth/auth';
 import { Indeo } from '../indeo/indeo';
+import { IndeoIcon } from '../indeo/indeo-icon';
 import { IndeoPanel } from '../indeo/indeo-panel';
 import { SideNav } from './side-nav';
 
 /** The layout around every signed-in page. */
 @Component({
   selector: 'app-shell',
-  imports: [IndeoPanel, RouterOutlet, SideNav],
+  imports: [IndeoIcon, IndeoPanel, RouterOutlet, SideNav],
   template: `
     <div class="layout" data-testid="app-shell">
       <app-side-nav />
@@ -26,13 +27,14 @@ import { SideNav } from './side-nav';
           @if (indeo.isEnabled()) {
             <button
               #indeoButton
-              class="button"
+              class="ask-indeo"
               type="button"
               aria-controls="indeo-panel"
               data-testid="indeo-toggle"
               [attr.aria-expanded]="indeo.isOpen()"
               (click)="indeo.isOpen.set(!indeo.isOpen())"
             >
+              <app-indeo-icon />
               Ask Indeo
             </button>
           }
@@ -70,6 +72,30 @@ import { SideNav } from './side-nav';
     }
     .user {
       color: var(--color-text-muted);
+    }
+    .ask-indeo {
+      --indeo-spark: #8fd6b4;
+
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 2.75rem;
+      padding: 0.5rem 1.25rem 0.5rem 1rem;
+      font: inherit;
+      font-weight: 700;
+      white-space: nowrap;
+      color: #fff;
+      background: linear-gradient(100deg, var(--color-primary) 35%, var(--color-accent));
+      border: 0;
+      border-radius: 2rem;
+      cursor: pointer;
+    }
+    .ask-indeo:hover,
+    .ask-indeo[aria-expanded='true'] {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 30%, transparent);
+    }
+    .ask-indeo app-indeo-icon {
+      font-size: 1.5rem;
     }
     main {
       padding: 1rem 2rem 2rem;

@@ -1,14 +1,27 @@
 <aside id="indeo-panel" aria-labelledby="indeo-heading" data-testid="indeo-panel">
   <div class="top">
+    <app-indeo-icon />
     <h2 id="indeo-heading">Indeo</h2>
     @if (indeo.turns().length) {
-      <button class="link-button" type="button" data-testid="indeo-clear" (click)="startAgain()">
-        New conversation
+      <button
+        class="icon-button"
+        type="button"
+        title="New conversation"
+        aria-label="New conversation"
+        data-testid="indeo-clear"
+        (click)="startAgain()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M9 15l1-4 8-8 3 3-8 8z"
+          />
+        </svg>
       </button>
     }
     <button
       class="icon-button"
       type="button"
+      title="Close"
       aria-label="Close Indeo"
       data-testid="indeo-close"
       (click)="indeo.isOpen.set(false)"
@@ -18,94 +31,101 @@
   </div>
 
   @if (!indeo.isConnected()) {
-    <p class="intro" data-testid="indeo-not-connected">
-      Indeo is not connected yet. Whoever runs Signal Rx needs to add an API key for Claude.
-    </p>
+    <div class="welcome" data-testid="indeo-not-connected">
+      <app-indeo-icon />
+      <h3>Indeo is not connected yet</h3>
+      <p>Whoever runs Signal Rx needs to add an API key for Claude.</p>
+    </div>
   } @else {
     <div #log class="log" role="log" aria-label="Conversation" tabindex="0" data-testid="indeo-log">
       @for (turn of indeo.turns(); track $index) {
         <p class="question"><span class="visually-hidden">You: </span>{{ turn.question }}</p>
-        @if (turn.error) {
-          <div class="form-error" data-testid="indeo-error">
-            {{ turn.error }}
-            @if ($last) {
-              <button class="link-button" type="button" (click)="indeo.retry()">Try again</button>
+        <div class="reply">
+          <app-indeo-icon [class.working]="turn.answer === undefined && !turn.error" />
+          <div>
+            @if (turn.error) {
+              <div class="form-error" data-testid="indeo-error">
+                {{ turn.error }}
+                @if ($last) {
+                  <button class="link-button" type="button" (click)="indeo.retry()">
+                    Try again
+                  </button>
+                }
+              </div>
+            } @else if (turn.answer === undefined) {
+              <p class="working">Working on it…</p>
+            } @else {
+              <p class="answer"><span class="visually-hidden">Indeo: </span>{{ turn.answer }}</p>
+            }
+            @if (turn.draft; as draft) {
+              <div class="draft" data-testid="indeo-draft">
+                <strong>{{ draft.name || 'Untitled' }}</strong>
+                <span class="size">{{ describeSize(draft) }}</span>
+                @switch (turn.draftState) {
+                  @case ('opened') {
+                    <p>Filled in on the page. Check it, then save it there.</p>
+                  }
+                  @case ('waiting') {
+                    <button
+                      class="button button-secondary"
+                      type="button"
+                      data-testid="indeo-open-draft"
+                      (click)="indeo.openDraft(turn)"
+                    >
+                      Open draft
+                    </button>
+                  }
+                  @case ('outdated') {
+                    <p>
+                      Not filled in, because the page was changed or closed in the meantime. Open it
+                      and ask again.
+                    </p>
+                  }
+                }
+              </div>
             }
           </div>
-        } @else if (turn.answer === undefined) {
-          <p class="working">Indeo is working…</p>
-        } @else {
-          <p class="answer"><span class="visually-hidden">Indeo: </span>{{ turn.answer }}</p>
-        }
-        @if (turn.draft; as draft) {
-          <div class="draft" data-testid="indeo-draft">
-            <strong>{{ draft.name || 'Untitled' }}</strong>
-            <span>{{ describeSize(draft) }}</span>
-            @switch (turn.draftState) {
-              @case ('opened') {
-                <p>Filled in on the page. Check it, then save it there.</p>
-              }
-              @case ('waiting') {
-                <button
-                  class="button button-secondary"
-                  type="button"
-                  data-testid="indeo-open-draft"
-                  (click)="indeo.openDraft(turn)"
-                >
-                  Open draft
-                </button>
-              }
-              @case ('outdated') {
-                <p>
-                  Not filled in, because the page was changed or closed in the meantime. Open it and
-                  ask again.
-                </p>
-              }
-            }
-          </div>
-        }
+        </div>
       } @empty {
-        <p class="intro">
-          Ask about your lists and patterns, or have Indeo fill one in. It never saves or deletes
-          anything: you check the draft and save it yourself.
-        </p>
-        @for (example of examples; track example) {
-          <button
-            class="example"
-            type="button"
-            data-testid="indeo-example"
-            (click)="useExample(example)"
-          >
-            {{ example }}
-          </button>
-        }
+        <div class="welcome">
+          <app-indeo-icon />
+          <h3>Hello, {{ firstName() }}</h3>
+          <p>
+            I can answer questions about your lists and patterns, and draft them for you to check
+            and save.
+          </p>
+        </div>
       }
     </div>
 
     <form (submit)="send($event)">
-      <textarea
-        #input
-        rows="3"
-        maxlength="20000"
-        aria-label="Message to Indeo"
-        aria-describedby="indeo-privacy"
-        placeholder="What should Indeo do?"
-        data-testid="indeo-question"
-        [value]="question()"
-        (input)="question.set(input.value)"
-        (keydown.enter)="onEnter($event)"
-      ></textarea>
-      <button
-        class="button"
-        type="submit"
-        data-testid="indeo-send"
-        [disabled]="indeo.busy() || !question().trim()"
-      >
-        Send
-      </button>
+      <div class="composer">
+        <textarea
+          #input
+          rows="1"
+          maxlength="20000"
+          aria-label="Message to Indeo"
+          aria-describedby="indeo-privacy"
+          placeholder="Ask Indeo"
+          data-testid="indeo-question"
+          [value]="question()"
+          (input)="question.set(input.value)"
+          (keydown.enter)="onEnter($event)"
+        ></textarea>
+        <button
+          class="send"
+          type="submit"
+          title="Send"
+          aria-label="Send"
+          data-testid="indeo-send"
+          [disabled]="indeo.busy() || !question().trim()"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+        </button>
+      </div>
       <p id="indeo-privacy">
-        Indeo uses Claude. Your messages and the lists and patterns it reads are sent to Anthropic.
-        It can make mistakes.
+        Indeo can make mistakes. It uses Claude: your messages and the lists and patterns it reads
+        are sent to Anthropic.
       </p>
     </form>
   }
