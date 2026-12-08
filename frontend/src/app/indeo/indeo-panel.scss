@@ -1,0 +1,146 @@
+:host {
+  flex: 0 0 23rem;
+}
+
+aside {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--color-surface);
+  border-left: var(--border-width) solid var(--color-border);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: var(--border-width) solid var(--color-border);
+
+  h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 1.125rem;
+  }
+}
+
+.log {
+  flex: 1;
+  padding: 1rem;
+  overflow-y: auto;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+p {
+  margin: 0;
+}
+
+.intro {
+  margin-bottom: 1rem;
+  color: var(--color-text-muted);
+
+  aside > & {
+    padding: 1rem;
+  }
+}
+
+.example {
+  width: 100%;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: var(--color-background);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-accent);
+  }
+}
+
+.question,
+.answer {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.question {
+  padding: 0.625rem 0.75rem;
+  margin: 0 0 0.75rem 2rem;
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  border-radius: var(--radius);
+}
+
+.answer,
+.working {
+  margin-bottom: 1rem;
+}
+
+.working {
+  color: var(--color-text-muted);
+}
+
+.draft {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0.75rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.875rem;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+
+  strong {
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    flex-basis: 100%;
+    color: var(--color-text-muted);
+  }
+}
+
+form {
+  display: grid;
+  gap: 0.625rem;
+  padding: 1rem;
+  border-top: var(--border-width) solid var(--color-border);
+
+  p {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+  }
+}
+
+textarea {
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  font: inherit;
+  color: inherit;
+  resize: vertical;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-input-border);
+  border-radius: var(--radius);
+}
+
+// Keep the width equal to the one in indeo.ts.
+@media (max-width: 1100px) {
+  aside {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 20;
+    width: min(24rem, 100vw);
+    box-shadow: 0 0 3rem rgb(0 0 0 / 25%);
+  }
+}

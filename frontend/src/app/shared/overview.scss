@@ -1,0 +1,116 @@
+// The toolbar and table of an overview page. Use it as one of the page's `styleUrls`.
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.search {
+  flex: 0 1 16rem;
+  min-width: 10rem;
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  font: inherit;
+  color: inherit;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-input-border);
+  border-radius: var(--radius);
+}
+
+.count {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.tools {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+
+  .button {
+    padding-block: 0.4375rem;
+    font-size: 0.875rem;
+  }
+}
+
+.table-card {
+  // Wide tables scroll inside the card.
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+th {
+  white-space: nowrap;
+}
+
+small {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.name {
+  min-width: 14rem;
+  overflow-wrap: anywhere;
+
+  a {
+    font-weight: 700;
+    color: inherit;
+
+    &:not(:hover) {
+      text-decoration: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    min-width: 9rem;
+  }
+}
+
+.check {
+  width: 2.5rem;
+  padding-left: 1rem;
+
+  input {
+    display: block;
+  }
+}
+
+.selected {
+  --row-color: #eef5f1;
+
+  background: var(--row-color);
+}
+
+// Stays in view while the other columns scroll.
+.actions {
+  position: sticky;
+  right: 0;
+  width: 5rem;
+  background: var(--row-color, var(--color-surface));
+}
+
+.empty {
+  padding: 3rem 1rem;
+  text-align: center;
+
+  p {
+    margin: 0 0 1rem;
+  }
+}

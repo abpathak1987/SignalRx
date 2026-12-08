@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using SignalRx.Domain.Accounts;
+using SignalRx.Domain.Indeo;
 using SignalRx.Domain.Lists;
+using SignalRx.Domain.Patterns;
 
 namespace SignalRx.Infrastructure.Persistence;
 
@@ -13,6 +15,10 @@ public class SignalRxDbContext(DbContextOptions<SignalRxDbContext> options) : Db
     public DbSet<Invitation> Invitations => Set<Invitation>();
 
     public DbSet<ValueList> Lists => Set<ValueList>();
+
+    public DbSet<Pattern> Patterns => Set<Pattern>();
+
+    public DbSet<IndeoRequest> IndeoRequests => Set<IndeoRequest>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

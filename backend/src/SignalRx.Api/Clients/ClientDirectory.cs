@@ -25,6 +25,12 @@ public class ClientOptions
     /// <summary>A square version for the navigation panel.</summary>
     public string? IconUrl { get; init; }
 
+    /// <summary>
+    /// Offers the client's admins the assistant. It sends what they ask, and the lists it reads for that, to Anthropic,
+    /// so the client has to agree first.
+    /// </summary>
+    public bool HasIndeo { get; init; }
+
     /// <summary>Null if the client has no single sign-on.</summary>
     public SsoOptions? Sso { get; init; }
 }
@@ -45,7 +51,7 @@ public class SsoOptions
     public bool AnyoneCanJoin { get; init; }
 }
 
-public record Client(string Slug, string Name, string? LogoUrl, string? IconUrl, SsoOptions? Sso);
+public record Client(string Slug, string Name, string? LogoUrl, string? IconUrl, SsoOptions? Sso, bool HasIndeo = false);
 
 /// <summary>Finds the client that a web address belongs to.</summary>
 public partial class ClientDirectory
@@ -60,7 +66,7 @@ public partial class ClientDirectory
         _default = options.Default;
         _clients = options.Items.ToDictionary(
             item => item.Key,
-            item => new Client(item.Key, item.Value.Name, item.Value.LogoUrl, item.Value.IconUrl, item.Value.Sso),
+            item => new Client(item.Key, item.Value.Name, item.Value.LogoUrl, item.Value.IconUrl, item.Value.Sso, item.Value.HasIndeo),
             StringComparer.OrdinalIgnoreCase);
 
         // A mistake here should stop the deployment, not the client's first login.

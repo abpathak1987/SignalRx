@@ -26,6 +26,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__SignalRx: "Server=sqlserver;Database=SignalRx;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+      Indeo__ApiKey: ${ANTHROPIC_API_KEY:-}
     ports:
       - "127.0.0.1:5049:8080"
     depends_on:

@@ -1,8 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { LIST_KIND, ListKind, poweredLists, standardLists } from './list-kind';
 import { Lists } from './lists';
-import { List, ListType } from './lists-api';
+import { List, ListType, ListsApi } from './lists-api';
 
 function list(name: string, type: ListType, updatedAt: string, description = ''): List {
   const people = { createdBy: 'Ana', updatedBy: 'Ben' };
@@ -11,6 +13,7 @@ function list(name: string, type: ListType, updatedAt: string, description = '')
 
 describe('Lists', () => {
   let http: HttpTestingController;
+  let kind: ListKind;
   let fixture: ComponentFixture<Lists>;
   let page: HTMLElement;
 
@@ -40,8 +43,15 @@ describe('Lists', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    kind = standardLists;
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        ListsApi,
+        { provide: LIST_KIND, useFactory: () => kind },
+      ],
     });
     http = TestBed.inject(HttpTestingController);
   });
@@ -109,6 +119,16 @@ describe('Lists', () => {
     fixture.destroy();
     await open(three);
     expect(headers()).toContain('Created by');
+  });
+
+  it('shows the lists of its own section', async () => {
+    kind = poweredLists;
+    fixture = TestBed.createComponent(Lists);
+    page = fixture.nativeElement;
+    http.expectOne('/api/powered-lists').flush([]);
+    await fixture.whenStable();
+    expect(page.querySelector('h1')!.textContent).toBe('Powered lists');
+    expect(page.textContent).toContain('There are no powered lists yet.');
   });
 
   it('invites the user to create the first list', async () => {

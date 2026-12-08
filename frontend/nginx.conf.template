@@ -8,11 +8,16 @@ server {
   listen 8080;
   root /usr/share/nginx/html;
 
+  # A list with the most rows and columns allowed is larger than the standard 1 MB.
+  client_max_body_size 10m;
+
   location ~ ^/(api|health)/ {
     proxy_pass ${API_UPSTREAM};
     proxy_set_header Host $http_host;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $forwarded_proto;
+    # Indeo may take up to 150 seconds to answer.
+    proxy_read_timeout 180s;
   }
 
   location / {

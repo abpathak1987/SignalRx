@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { LIST_KIND } from './list-kind';
 
 export type ListType = 'dropdown' | 'dependent' | 'drillDown';
 
@@ -14,9 +15,18 @@ export interface List {
   updatedAt: string;
 }
 
-export interface ListDetails {
+/** A list with its values. */
+export interface ListDetails extends List {
+  columns: string[];
+  rows: string[][];
+}
+
+/** What the user can change about a list. */
+export interface ListContent {
   name: string;
   description: string;
+  columns: string[];
+  rows: string[][];
 }
 
 export const listTypes: { id: ListType; label: string; help: string }[] = [
@@ -29,23 +39,30 @@ export const listTypes: { id: ListType; label: string; help: string }[] = [
   { id: 'drillDown', label: 'Drill-down', help: 'Values in levels, from general to specific.' },
 ];
 
-@Injectable({ providedIn: 'root' })
+/** The lists of one section. Provided by its routes. */
+@Injectable()
 export class ListsApi {
   private readonly http = inject(HttpClient);
+  private readonly url = `/api/${inject(LIST_KIND).path}`;
 
   getAll() {
-    return this.http.get<List[]>('/api/lists');
+    return this.http.get<List[]>(this.url);
   }
 
-  create(request: ListDetails & { type: ListType }) {
-    return this.http.post<List>('/api/lists', request);
+  get(id: string) {
+    return this.http.get<ListDetails>(`${this.url}/${encodeURIComponent(id)}`);
   }
 
-  update(id: string, request: ListDetails) {
-    return this.http.put<List>(`/api/lists/${id}`, request);
+  create(request: ListContent & { type: ListType }) {
+    return this.http.post<ListDetails>(this.url, request);
+  }
+
+  /** Fails with 409 if the list has changed since `updatedAt`. */
+  update(id: string, request: ListContent & { updatedAt: string }) {
+    return this.http.put<ListDetails>(`${this.url}/${id}`, request);
   }
 
   delete(ids: string[]) {
-    return this.http.post<void>('/api/lists/delete', { ids });
+    return this.http.post<void>(`${this.url}/delete`, { ids });
   }
 }

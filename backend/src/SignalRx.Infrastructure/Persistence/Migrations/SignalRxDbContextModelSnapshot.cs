@@ -16,7 +16,7 @@ partial class SignalRxDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208182751_AddLists";
+    public override string LastMigrationId => "20261208232447_RenameIndeoDraftedName";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -140,10 +140,59 @@ partial class SignalRxDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Workspaces");
             });
 
+        modelBuilder.Entity("SignalRx.Domain.Indeo.IndeoRequest", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Answer")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime>("AskedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("DraftedName")
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<long>("InputTokens")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Model")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<long>("OutputTokens")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Question")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WorkspaceId", "AskedAt");
+
+                b.ToTable("IndeoRequests");
+            });
+
         modelBuilder.Entity("SignalRx.Domain.Lists.ValueList", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
+
+                b.PrimitiveCollection<string>("Columns")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("datetime2");
@@ -155,10 +204,19 @@ partial class SignalRxDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)");
 
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(150)
                     .HasColumnType("nvarchar(150)");
+
+                b.Property<string>("Rows")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("Type")
                     .IsRequired()
@@ -166,6 +224,64 @@ partial class SignalRxDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(20)");
 
                 b.Property<DateTime>("UpdatedAt")
+                    .IsConcurrencyToken()
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("UpdatedById")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CreatedById");
+
+                b.HasIndex("UpdatedById");
+
+                b.HasIndex("WorkspaceId", "Kind", "Name")
+                    .IsUnique();
+
+                b.ToTable("Lists");
+            });
+
+        modelBuilder.Entity("SignalRx.Domain.Patterns.Pattern", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("CreatedById")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Delimiter")
+                    .IsRequired()
+                    .HasMaxLength(5)
+                    .HasColumnType("nvarchar(5)");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<string>("Elements")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<bool>("IsUnlocked")
+                    .HasColumnType("bit");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<bool>("RequiresUniqueness")
+                    .HasColumnType("bit");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .IsConcurrencyToken()
                     .HasColumnType("datetime2");
 
                 b.Property<Guid>("UpdatedById")
@@ -183,7 +299,7 @@ partial class SignalRxDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("WorkspaceId", "Name")
                     .IsUnique();
 
-                b.ToTable("Lists");
+                b.ToTable("Patterns");
             });
 
         modelBuilder.Entity("SignalRx.Domain.Accounts.Invitation", b =>
@@ -208,7 +324,49 @@ partial class SignalRxDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Workspace");
             });
 
+        modelBuilder.Entity("SignalRx.Domain.Indeo.IndeoRequest", b =>
+            {
+                b.HasOne("SignalRx.Domain.Accounts.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("SignalRx.Domain.Accounts.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
         modelBuilder.Entity("SignalRx.Domain.Lists.ValueList", b =>
+            {
+                b.HasOne("SignalRx.Domain.Accounts.User", "CreatedBy")
+                    .WithMany()
+                    .HasForeignKey("CreatedById")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("SignalRx.Domain.Accounts.User", "UpdatedBy")
+                    .WithMany()
+                    .HasForeignKey("UpdatedById")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("SignalRx.Domain.Accounts.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("CreatedBy");
+
+                b.Navigation("UpdatedBy");
+            });
+
+        modelBuilder.Entity("SignalRx.Domain.Patterns.Pattern", b =>
             {
                 b.HasOne("SignalRx.Domain.Accounts.User", "CreatedBy")
                     .WithMany()

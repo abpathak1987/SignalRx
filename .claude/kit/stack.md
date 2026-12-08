@@ -70,6 +70,16 @@ Single sign-on users are identified by issuer and subject, never by email. Alway
 | `POST /api/people/invitations` | `{ email, role }` | 201 with the `token` for the link `/invite#token` | 400, 403, 409 already a member |
 | `DELETE /api/people/invitations/{id}` | | 204 | 403, 404 |
 
+Indeo, the assistant, is for admins of clients with `HasIndeo`:
+
+| Endpoint | Body | Success | Failure |
+| --- | --- | --- | --- |
+| `GET /api/indeo` | | 200 `{ isEnabled, isConnected }` | 403 not an admin |
+| `POST /api/indeo` | `{ question, earlier, openList, openPattern }` | 200 `{ answer, isNew, list, pattern }`, with at most one draft | 400, 403, 404 not enabled, 429 daily limit, 503 with the reason in `title` |
+
+It only drafts; the user saves on the normal page. Never give it a tool that saves or deletes.
+Every page under Elements works with it. For a new one, add a class of tools like `PatternTools` in the backend, and register the page with `frontend/src/app/indeo/indeo.ts` as `PatternEditor` does.
+
 `User` is `{ id, name, email, role, workspaceId, workspaceName, workspaceIconUrl }`.
 
 The shipped browser tests in `qa/tests/auth.spec.ts` and `qa/tests/sso.spec.ts` depend on these routes and `data-testid` values:
@@ -96,7 +106,7 @@ Pages use the shared variables and classes instead of their own values. Only the
 
 The navigation panel is defined in `frontend/src/app/shell/nav-items.ts`. Each section of it has a folder in `frontend/src/app` with its own lazy-loaded `<section>.routes.ts`, and a folder for each page inside.
 Pages that are not built yet use `notBuilt` there; replace that route when you build one.
-`shared/` has what pages have in common: page header, dialog, popover, column picker, form errors. `elements/lists` shows how to use them.
+`shared/` has what pages have in common: page header, breadcrumbs, dialog, popover, column picker, form errors, unsaved changes, and for overview pages `overview.ts` and `overview.scss` with sort headers, timestamps and the delete dialog. `elements/patterns` and `elements/lists` show how to use them.
 
 ## Demo data
 

@@ -1,0 +1,240 @@
+<app-breadcrumbs
+  section="Elements"
+  parent="Patterns"
+  [parentLink]="overviewLink"
+  [page]="id() ? 'Edit' : 'Create'"
+/>
+<h1>{{ id() ? 'Edit pattern' : 'Create pattern' }}</h1>
+
+@if (loadError() === 'missing') {
+  <p class="form-error" role="alert">This pattern does not exist. Someone may have deleted it.</p>
+} @else if (loadError()) {
+  <p class="form-error" role="alert">
+    We could not load the pattern.
+    <button class="link-button" type="button" (click)="load()">Try again</button>
+  </p>
+} @else if (loading()) {
+  <p>Loading…</p>
+} @else {
+  <form
+    novalidate
+    data-testid="pattern-editor"
+    [inert]="busy()"
+    (submit)="$event.preventDefault(); save()"
+  >
+    <section class="card details">
+      <div class="field">
+        <label for="pattern-name">Name</label>
+        <input
+          id="pattern-name"
+          type="text"
+          maxlength="150"
+          autocomplete="off"
+          aria-describedby="pattern-name-error"
+          data-testid="pattern-name"
+          [attr.aria-invalid]="!!errors().fields['name']"
+          [value]="draft().name"
+          (input)="change({ name: $any($event.target).value })"
+        />
+        @if (errors().fields['name']; as message) {
+          <p id="pattern-name-error" class="field-error" role="alert">{{ message }}</p>
+        }
+      </div>
+      <div class="field">
+        <label for="pattern-description">Description (optional)</label>
+        <input
+          id="pattern-description"
+          type="text"
+          maxlength="500"
+          autocomplete="off"
+          data-testid="pattern-description"
+          [value]="draft().description"
+          (input)="change({ description: $any($event.target).value })"
+        />
+      </div>
+      <div class="save">
+        <span role="status" data-testid="pattern-status">
+          @if (id()) {
+            {{ changed() ? 'Unsaved changes' : 'Saved' }}
+          }
+        </span>
+        <button
+          class="button"
+          type="submit"
+          data-testid="pattern-save"
+          [disabled]="busy() || !changed()"
+        >
+          {{ busy() ? 'Saving…' : 'Save' }}
+        </button>
+      </div>
+    </section>
+
+    @if (messages().length) {
+      <div class="form-error" role="alert" data-testid="pattern-error">
+        @for (message of messages(); track $index) {
+          <div>{{ message }}</div>
+        }
+      </div>
+    }
+
+    <section class="card">
+      <h2>Preview</h2>
+      @if (preview().length) {
+        <p class="preview" data-testid="pattern-preview">
+          @for (part of preview(); track $index) {
+            @if (!$first && draft().delimiter) {
+              <span>{{ draft().delimiter }}</span>
+            }
+            <span class="part">{{ part }}</span>
+          }
+        </p>
+      } @else {
+        <p class="hint">Add elements below to see an example of a code.</p>
+      }
+    </section>
+
+    <div class="columns">
+      <div>
+        <section class="card">
+          <h2>Elements</h2>
+          <div class="add">
+            @for (type of elementTypes; track type.id) {
+              <button
+                class="button button-secondary"
+                type="button"
+                [title]="type.help"
+                [attr.data-testid]="'add-' + type.id"
+                [disabled]="draft().elements.length >= maxElements"
+                (click)="add(type.id)"
+              >
+                <span aria-hidden="true">+</span> {{ type.label }}
+              </button>
+            }
+          </div>
+          @if (draft().elements.length >= maxElements) {
+            <p class="hint">A pattern can have at most {{ maxElements }} elements.</p>
+          }
+        </section>
+        <section class="card field">
+          <label for="pattern-delimiter">Delimiter</label>
+          <select
+            id="pattern-delimiter"
+            data-testid="pattern-delimiter"
+            (change)="change({ delimiter: $any($event.target).value })"
+          >
+            @for (option of delimiters; track option.value) {
+              <option [value]="option.value" [selected]="option.value === draft().delimiter">
+                {{ option.label }}
+              </option>
+            }
+          </select>
+        </section>
+        <section class="card">
+          <h2>Pattern lock</h2>
+          <label class="choice">
+            <input
+              type="checkbox"
+              data-testid="pattern-unlocked"
+              [checked]="draft().isUnlocked"
+              (change)="change({ isUnlocked: $any($event.target).checked })"
+            />
+            <span>
+              Unlocked pattern
+              <small>People may change the code in their submission.</small>
+            </span>
+          </label>
+        </section>
+        <section class="card">
+          <h2>Uniqueness</h2>
+          <label class="choice">
+            <input
+              type="checkbox"
+              data-testid="pattern-unique"
+              [checked]="draft().requiresUniqueness"
+              (change)="change({ requiresUniqueness: $any($event.target).checked })"
+            />
+            <span>
+              Require uniqueness for all templates
+              <small>A code may be used only once.</small>
+            </span>
+          </label>
+        </section>
+      </div>
+
+      <section class="card configuration">
+        <h2 id="configuration" tabindex="-1">Configuration</h2>
+        @if (draft().elements.length) {
+          <ol>
+            @for (element of draft().elements; track $index; let index = $index) {
+              @let type = typeOf(element);
+              @let name = type.label + ', element ' + (index + 1);
+              @let error = errors().fields['elements[' + index + ']'];
+              <li [attr.data-element]="index" data-testid="pattern-element">
+                <div class="heading">
+                  <div>
+                    <h3>{{ type.label }}</h3>
+                    <p class="hint">{{ type.help }}</p>
+                  </div>
+                  <button
+                    class="icon-button move"
+                    type="button"
+                    data-by="-1"
+                    title="Move up"
+                    [attr.aria-label]="'Move up: ' + name"
+                    [disabled]="$first"
+                    (click)="move(index, -1)"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 19V5M6 11l6-6 6 6" />
+                    </svg>
+                  </button>
+                  <button
+                    class="icon-button move"
+                    type="button"
+                    data-by="1"
+                    title="Move down"
+                    [attr.aria-label]="'Move down: ' + name"
+                    [disabled]="$last"
+                    (click)="move(index, 1)"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 5v14M6 13l6 6 6-6" />
+                    </svg>
+                  </button>
+                  <button
+                    class="icon-button"
+                    type="button"
+                    title="Remove"
+                    [attr.aria-label]="'Remove: ' + name"
+                    (click)="remove(index)"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 6l12 12M18 6 6 18" />
+                    </svg>
+                  </button>
+                </div>
+                <app-element-fields
+                  [element]="element"
+                  [index]="index"
+                  [invalid]="!!error"
+                  (changed)="changeElement(index, $event)"
+                />
+                @if (error) {
+                  <p class="field-error" role="alert" [id]="'element-' + index + '-error'">
+                    {{ error }}
+                  </p>
+                }
+              </li>
+            }
+          </ol>
+        } @else {
+          <p class="hint">
+            The elements you add appear here, in the order in which they form the code.
+          </p>
+        }
+      </section>
+    </div>
+  </form>
+}
+
+<app-unsaved-changes [changed]="changed()" noun="pattern" />

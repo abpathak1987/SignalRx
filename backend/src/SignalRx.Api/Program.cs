@@ -23,8 +23,13 @@ if (isInviteAdmin)
 // Reports validation errors under the JSON field name, such as "email".
 builder.Services.AddControllers(options =>
     options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()))
-    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(
-        new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false)));
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(
+            new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false));
+        // The "type" of a pattern's element may come after its other properties.
+        options.JsonSerializerOptions.AllowOutOfOrderMetadataProperties = true;
+    });
 
 var clients = new ClientDirectory(builder.Configuration.GetSection("Clients").Get<ClientsOptions>() ?? new());
 builder.Services.AddSingleton(clients);

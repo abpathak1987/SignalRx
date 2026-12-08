@@ -48,6 +48,23 @@ npm start
 `npm start` proxies `/api` and `/health` to the API, so no CORS setup is needed.
 In Development the API creates the database and applies migrations at startup.
 
+## Connect Indeo
+
+Indeo, the assistant behind "Ask Indeo", uses the Claude API. Without a key the rest of the app works, and the panel says that it is not connected.
+
+1. Create a key at https://platform.claude.com/settings/keys. API use is billed there, separately from a claude.ai subscription.
+2. Put it in `.env` as `ANTHROPIC_API_KEY=...`. Never commit it.
+3. Run `docker compose --profile app up -d` again.
+
+Without Docker: `dotnet user-secrets set "Indeo:ApiKey" "<key>" --project src/SignalRx.Api` in `backend/`.
+
+| Setting | Meaning |
+| --- | --- |
+| `Clients__Items__<slug>__HasIndeo` | Switches Indeo on for a client. Off by default; on for the two demo clients |
+| `Indeo__ApiKey` | The key, from a secret store in production |
+| `Indeo__Model` | The Claude model, `claude-opus-5-5` by default |
+| `Indeo__RequestsPerDay` | Questions per client in 24 hours, 100 by default |
+
 ## Add a client
 
 Each client has its own address: its slug in front of the domain in `Clients:BaseUrl`. Add it to the API's configuration and restart.

@@ -1,10 +1,12 @@
 import { Routes } from '@angular/router';
 import { notBuilt } from '../shared/not-built';
-import { Lists } from './lists/lists';
+import { poweredLists, standardLists } from './lists/list-kind';
+import { listRoutes } from './lists/lists.routes';
+import { patternRoutes } from './patterns/patterns.routes';
 
 export default [
   notBuilt('field-sets', 'Field sets'),
-  notBuilt('patterns', 'Patterns'),
-  { path: 'lists', title: 'Lists | Signal Rx', component: Lists },
-  notBuilt('powered-lists', 'Powered lists'),
+  ...patternRoutes,
+  listRoutes(standardLists),
+  listRoutes(poweredLists),
 ] satisfies Routes;

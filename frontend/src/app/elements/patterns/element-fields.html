@@ -1,0 +1,116 @@
+@let id = 'element-' + index();
+@let errorId = invalid() ? id + '-error' : null;
+@let current = element();
+@switch (current.type) {
+  @case ('constant') {
+    <div class="field">
+      <label [attr.for]="id">Text</label>
+      <input
+        type="text"
+        maxlength="100"
+        autocomplete="off"
+        [id]="id"
+        [attr.aria-invalid]="invalid()"
+        [attr.aria-describedby]="errorId"
+        [value]="current.value"
+        (input)="changed.emit({ type: 'constant', value: $any($event.target).value })"
+      />
+    </div>
+  }
+  @case ('variable') {
+    <div class="field">
+      <label [attr.for]="id">Variable name</label>
+      <input
+        type="text"
+        maxlength="100"
+        autocomplete="off"
+        [id]="id"
+        [attr.aria-invalid]="invalid()"
+        [attr.aria-describedby]="errorId"
+        [value]="current.name"
+        (input)="changed.emit({ type: 'variable', name: $any($event.target).value })"
+      />
+    </div>
+  }
+  @case ('autoNumber') {
+    <div class="field short">
+      <label [attr.for]="id">Start at</label>
+      <input
+        type="number"
+        min="0"
+        max="999999999"
+        [id]="id"
+        [attr.aria-invalid]="invalid()"
+        [attr.aria-describedby]="errorId"
+        [value]="current.start"
+        (input)="
+          changed.emit({ type: 'autoNumber', start: number($event), digits: current.digits })
+        "
+      />
+    </div>
+    <div class="field short">
+      <label [attr.for]="id + '-digits'">Minimum digits</label>
+      <input
+        type="number"
+        min="1"
+        max="10"
+        [id]="id + '-digits'"
+        [attr.aria-invalid]="invalid()"
+        [attr.aria-describedby]="errorId"
+        [value]="current.digits"
+        (input)="changed.emit({ type: 'autoNumber', start: current.start, digits: number($event) })"
+      />
+    </div>
+  }
+  @case ('date') {
+    <div class="field">
+      <label [attr.for]="id">Format</label>
+      <select
+        [id]="id"
+        (change)="changed.emit({ type: 'date', format: $any($event.target).value })"
+      >
+        @for (format of formats; track format.value) {
+          <option [value]="format.value" [selected]="format.value === current.format">
+            {{ format.label }}
+          </option>
+        }
+      </select>
+    </div>
+  }
+  @case ('random') {
+    <div class="field short">
+      <label [attr.for]="id">Length</label>
+      <input
+        type="number"
+        min="1"
+        max="32"
+        [id]="id"
+        [attr.aria-invalid]="invalid()"
+        [attr.aria-describedby]="errorId"
+        [value]="current.length"
+        (input)="
+          changed.emit({ type: 'random', length: number($event), characters: current.characters })
+        "
+      />
+    </div>
+    <div class="field">
+      <label [attr.for]="id + '-characters'">Characters</label>
+      <select
+        [id]="id + '-characters'"
+        (change)="
+          changed.emit({
+            type: 'random',
+            length: current.length,
+            characters: $any($event.target).value,
+          })
+        "
+      >
+        @for (option of characters; track option.id) {
+          <option [value]="option.id" [selected]="option.id === current.characters">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    </div>
+  }
+}
