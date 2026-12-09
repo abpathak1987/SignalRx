@@ -1,11 +1,11 @@
 import { Routes } from '@angular/router';
-import { notBuilt } from '../shared/not-built';
+import { fieldSetRoutes } from './field-sets/field-sets.routes';
 import { poweredLists, standardLists } from './lists/list-kind';
 import { listRoutes } from './lists/lists.routes';
 import { patternRoutes } from './patterns/patterns.routes';
 
 export default [
-  notBuilt('field-sets', 'Field sets'),
+  ...fieldSetRoutes,
   ...patternRoutes,
   listRoutes(standardLists),
   listRoutes(poweredLists),

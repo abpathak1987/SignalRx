@@ -1,0 +1,238 @@
+@let current = draft();
+<app-drawer [heading]="isNew() ? 'Add field' : 'Edit field'" (closed)="closed.emit()">
+  <form novalidate data-testid="field-form" (submit)="apply($event)">
+    <div class="body">
+      <div class="field">
+        <label for="field-name">Name</label>
+        <input
+          id="field-name"
+          type="text"
+          maxlength="100"
+          autocomplete="off"
+          data-testid="field-name"
+          [value]="current.name"
+          (input)="change({ name: $any($event.target).value })"
+        />
+      </div>
+      <div class="field">
+        <label for="field-description">Description (optional)</label>
+        <textarea
+          id="field-description"
+          rows="2"
+          maxlength="500"
+          data-testid="field-description"
+          [value]="current.description ?? ''"
+          (input)="change({ description: $any($event.target).value })"
+        ></textarea>
+      </div>
+      <label class="choice">
+        <input
+          type="checkbox"
+          data-testid="field-required"
+          [checked]="current.isRequired"
+          (change)="change({ isRequired: $any($event.target).checked })"
+        />
+        <span>
+          Required field
+          <small>A submission needs a value for it.</small>
+        </span>
+      </label>
+      <div class="field">
+        <label for="field-type">Type</label>
+        <select
+          id="field-type"
+          data-testid="field-type"
+          aria-describedby="field-type-help"
+          (change)="changeType($any($event.target).value)"
+        >
+          @for (type of types; track type.id) {
+            <option [value]="type.id" [selected]="type.id === current.type">
+              {{ type.label }}
+            </option>
+          }
+        </select>
+        @for (type of types; track type.id) {
+          @if (type.id === current.type) {
+            <small id="field-type-help">{{ type.help }}</small>
+          }
+        }
+      </div>
+
+      @switch (current.type) {
+        @case ('date') {
+          <div class="field">
+            <label for="field-format">Format</label>
+            <select id="field-format" (change)="change({ format: $any($event.target).value })">
+              @for (format of formats; track format.value) {
+                <option [value]="format.value" [selected]="format.value === current.format">
+                  {{ format.label }}
+                </option>
+              }
+            </select>
+          </div>
+        }
+        @case ('list') {
+          <div class="field">
+            <label for="field-list">List</label>
+            <select id="field-list" (change)="chooseList($any($event.target).value)">
+              <option value="" [selected]="!current.listId">Choose a list</option>
+              @if (standardLists().length) {
+                <optgroup label="Lists">
+                  @for (list of standardLists(); track list.id) {
+                    <option [value]="list.id" [selected]="list.id === current.listId">
+                      {{ list.name }}
+                    </option>
+                  }
+                </optgroup>
+              }
+              @if (poweredLists().length) {
+                <optgroup label="Powered lists">
+                  @for (list of poweredLists(); track list.id) {
+                    <option [value]="list.id" [selected]="list.id === current.listId">
+                      {{ list.name }}
+                    </option>
+                  }
+                </optgroup>
+              }
+            </select>
+            @if (!options().lists.length) {
+              <small>There are no lists yet. Create one under Lists first.</small>
+            }
+          </div>
+          @if (columns().length > 1) {
+            <div class="field">
+              <label for="field-column">Column</label>
+              <select id="field-column" (change)="change({ column: $any($event.target).value })">
+                @for (column of columns(); track column) {
+                  <option [value]="column" [selected]="column === current.column">
+                    {{ column }}
+                  </option>
+                }
+              </select>
+              <small>The list has several columns. The field takes its values from one.</small>
+            </div>
+          }
+        }
+        @case ('constant') {
+          <div class="field">
+            <label for="field-value">Value</label>
+            <input
+              id="field-value"
+              type="text"
+              maxlength="200"
+              autocomplete="off"
+              [value]="current.value"
+              (input)="change({ value: $any($event.target).value })"
+            />
+          </div>
+        }
+        @case ('autoNumber') {
+          <div class="pair">
+            <div class="field">
+              <label for="field-start">Start at</label>
+              <input
+                id="field-start"
+                type="number"
+                min="0"
+                max="999999999"
+                [value]="current.start"
+                (input)="change({ start: number($event) })"
+              />
+            </div>
+            <div class="field">
+              <label for="field-digits">Minimum digits</label>
+              <input
+                id="field-digits"
+                type="number"
+                min="1"
+                max="10"
+                [value]="current.digits"
+                (input)="change({ digits: number($event) })"
+              />
+            </div>
+          </div>
+        }
+        @case ('autofill') {
+          <div class="field">
+            <label for="field-pattern">Pattern</label>
+            <select
+              id="field-pattern"
+              (change)="change({ patternId: $any($event.target).value || null })"
+            >
+              <option value="" [selected]="!current.patternId">Choose a pattern</option>
+              @for (pattern of options().patterns; track pattern.id) {
+                <option [value]="pattern.id" [selected]="pattern.id === current.patternId">
+                  {{ pattern.name }}
+                </option>
+              }
+            </select>
+            @if (!options().patterns.length) {
+              <small>There are no patterns yet. Create one under Patterns first.</small>
+            }
+          </div>
+        }
+        @case ('concatenation') {
+          <fieldset class="field">
+            <legend>Fields to join, in order</legend>
+            @if (current.fields.length) {
+              <ol class="joined">
+                @for (name of current.fields; track $index) {
+                  <li>
+                    {{ name }}
+                    <button
+                      class="icon-button"
+                      type="button"
+                      [attr.aria-label]="'Remove ' + name"
+                      [title]="'Remove ' + name"
+                      (click)="unjoin($index)"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6 6 18" />
+                      </svg>
+                    </button>
+                  </li>
+                }
+              </ol>
+            }
+            @if (joinable().length) {
+              <select
+                aria-label="Add a field to join"
+                (change)="join($any($event.target).value); $any($event.target).value = ''"
+              >
+                <option value="" selected>Add a field…</option>
+                @for (name of joinable(); track name) {
+                  <option [value]="name">{{ name }}</option>
+                }
+              </select>
+            } @else if (!others().length) {
+              <small>Add the fields to join to the field set first.</small>
+            }
+          </fieldset>
+          <div class="field">
+            <label for="field-delimiter">Delimiter</label>
+            <select
+              id="field-delimiter"
+              (change)="change({ delimiter: $any($event.target).value })"
+            >
+              @for (option of delimiters; track option.value) {
+                <option [value]="option.value" [selected]="option.value === current.delimiter">
+                  {{ option.label }}
+                </option>
+              }
+            </select>
+          </div>
+        }
+      }
+
+      @if (error(); as message) {
+        <p class="form-error" role="alert" data-testid="field-error">{{ message }}</p>
+      }
+    </div>
+    <div class="actions">
+      <button class="button button-secondary" type="button" (click)="closed.emit()">Cancel</button>
+      <button class="button" type="submit" data-testid="field-apply">
+        {{ isNew() ? 'Add field' : 'Apply' }}
+      </button>
+    </div>
+  </form>
+</app-drawer>

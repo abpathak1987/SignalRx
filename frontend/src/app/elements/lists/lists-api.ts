@@ -13,6 +13,8 @@ export interface List {
   createdAt: string;
   updatedBy: string;
   updatedAt: string;
+  /** The names of the field sets that use it. Only in the overview. */
+  fieldSets?: string[];
 }
 
 /** A list with its values. */

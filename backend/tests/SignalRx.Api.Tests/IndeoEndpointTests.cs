@@ -59,12 +59,10 @@ public class IndeoEndpointTests(WebApplicationFactory<Program> factory)
         Assert.Equal("claude-opus-5-5", (string?)request["model"]);
         Assert.Equal("low", (string?)request["output_config"]!["effort"]);
         Assert.Equal("default", (string?)request["fallbacks"]);
-        Assert.Equal(["find_lists", "read_list", "draft_new_list", "draft_list_changes", "find_patterns", "read_pattern", "draft_pattern"], request["tools"]!.AsArray().Select(tool => (string)tool!["name"]!));
-        Assert.All(request["tools"]!.AsArray(), tool =>
-        {
-            Assert.True((bool)tool!["strict"]!);
-            Assert.False((bool)tool["input_schema"]!["additionalProperties"]!);
-        });
+        Assert.Equal(["find_lists", "read_list", "draft_new_list", "draft_list_changes", "find_patterns", "read_pattern", "draft_pattern", "find_field_sets", "read_field_set", "draft_field_set"], request["tools"]!.AsArray().Select(tool => (string)tool!["name"]!));
+        Assert.All(request["tools"]!.AsArray(), tool => Assert.False((bool)tool!["input_schema"]!["additionalProperties"]!));
+        // The API refuses strict schemas that are too complex together, as the field sets' one is.
+        Assert.Equal(["draft_field_set"], request["tools"]!.AsArray().Where(tool => !(bool)tool!["strict"]!).Select(tool => (string)tool!["name"]!));
     }
 
     [Fact]
@@ -249,6 +247,65 @@ public class IndeoEndpointTests(WebApplicationFactory<Program> factory)
     }
 
     [Fact]
+    public async Task Drafts_a_field_set_with_a_list_and_a_pattern()
+    {
+        var list = (await CreateListAsync(_admin, "Country", ["India"])).GetProperty("id").GetString();
+        var pattern = (await CreatePatternAsync(_admin, "Web code")).GetProperty("id").GetString();
+        _claude.Use("draft_field_set", $$"""
+            { "target": "new", "name": "Paid search", "description": null, "reply": "Here.", "fields": [
+              { "type": "text", "name": "Campaign", "description": "", "is_required": true },
+              { "type": "list", "name": "Country", "description": "", "is_required": false, "list_id": "{{list}}", "column": "" },
+              { "type": "autofill", "name": "Code", "description": "The tracking code", "is_required": false, "pattern_id": "{{pattern}}" },
+              { "type": "concatenation", "name": "Label", "description": "", "is_required": false, "fields": ["Campaign", "Country"], "delimiter": "_" }
+            ] }
+            """);
+
+        var answer = await AskAsync("Make a field set for paid search");
+
+        Assert.True(answer.GetProperty("isNew").GetBoolean());
+        var draft = answer.GetProperty("fieldSet");
+        Assert.Equal(["text", "list", "autofill", "concatenation"], draft.GetProperty("fields").EnumerateArray().Select(field => field.GetProperty("type").GetString()));
+        Assert.Equal(JsonValueKind.Null, draft.GetProperty("fields")[0].GetProperty("description").ValueKind);
+        Assert.Equal(list, draft.GetProperty("fields")[1].GetProperty("listId").GetString());
+        Assert.Empty((await _admin.GetFromJsonAsync<JsonElement[]>("/api/field-sets"))!);
+        Assert.Equal(HttpStatusCode.Created, (await _admin.PostAsJsonAsync("/api/field-sets", draft)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Lets_the_model_correct_a_field_set_that_could_not_be_saved()
+    {
+        _claude.Use("draft_field_set", """
+            { "target": "open", "name": "", "description": null, "reply": "Here.", "fields": [
+              { "type": "list", "name": "Country", "description": "", "is_required": false, "list_id": "01a25000-0000-7000-8000-000000000000", "column": "" },
+              { "type": "concatenation", "name": "Label", "description": "", "is_required": false, "fields": ["Country", "Brand"], "delimiter": "-" }
+            ] }
+            """);
+        _claude.Say("I need the Country list first.");
+
+        var answer = await AskAsync("Add a label", openFieldSet: new { name = "", fields = Array.Empty<object>() });
+
+        Assert.Equal(JsonValueKind.Null, answer.GetProperty("fieldSet").ValueKind);
+        Assert.Contains("open_field_set", _claude.Requests[0]["messages"]!.ToJsonString());
+        var result = LastToolResult()["content"]!.ToJsonString();
+        Assert.Contains("list does not exist", result);
+        Assert.Contains("no field called", result);
+    }
+
+    [Fact]
+    public async Task Checks_a_field_set_draft_whose_input_the_API_does_not_check()
+    {
+        _claude.Use("draft_field_set", """{ "target": "new", "fields": [{ "type": "text", "is_required": "yes" }] }""");
+        _claude.Use("draft_field_set", """{ "target": "new", "name": "Search", "fields": [{ "type": "text" }] }""");
+        _claude.Say("Fixed.");
+
+        var answer = await AskAsync("Make a field set");
+
+        Assert.Equal(JsonValueKind.Null, answer.GetProperty("fieldSet").ValueKind);
+        Assert.Contains("not valid", _claude.Requests[1]["messages"]!.AsArray()[^1]!.ToJsonString());
+        Assert.Contains("Enter a name.", LastToolResult()["content"]!.ToJsonString());
+    }
+
+    [Fact]
     public async Task Sends_only_part_of_a_very_long_list()
     {
         _claude.Say("That is long.");
@@ -375,9 +432,9 @@ public class IndeoEndpointTests(WebApplicationFactory<Program> factory)
     private static IEnumerable<string?> ElementTypes(JsonElement pattern) =>
         pattern.GetProperty("elements").EnumerateArray().Select(element => element.GetProperty("type").GetString());
 
-    private async Task<JsonElement> AskAsync(string question, object? openList = null, object[]? earlier = null, object? openPattern = null)
+    private async Task<JsonElement> AskAsync(string question, object? openList = null, object[]? earlier = null, object? openPattern = null, object? openFieldSet = null)
     {
-        var response = await _admin.PostAsJsonAsync(Path, new { question, openList, openPattern, earlier = earlier ?? [] });
+        var response = await _admin.PostAsJsonAsync(Path, new { question, openList, openPattern, openFieldSet, earlier = earlier ?? [] });
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return await response.Content.ReadFromJsonAsync<JsonElement>();
     }

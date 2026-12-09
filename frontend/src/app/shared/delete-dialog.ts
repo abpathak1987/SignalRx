@@ -10,8 +10,8 @@ import { Overview, OverviewItem } from './overview';
     @if (overview().deleting()) {
       <app-dialog [heading]="heading()" (closed)="overview().deleting.set(null)">
         <p>This cannot be undone.</p>
-        @if (overview().deleteFailed()) {
-          <p class="form-error" role="alert">We could not delete it. Try again.</p>
+        @if (overview().deleteError(); as message) {
+          <p class="form-error" role="alert" data-testid="delete-error">{{ message }}</p>
         }
         <div class="dialog-actions">
           <button

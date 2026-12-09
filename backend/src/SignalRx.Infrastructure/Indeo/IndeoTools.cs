@@ -53,14 +53,18 @@ public abstract class IndeoTools
 
     protected static T Read<T>(BetaToolUseBlock call) => JsonSerializer.SerializeToElement(call.Input).Deserialize<T>(Json)!;
 
-    protected static BetaToolUnion Define(string name, string description, string properties)
+    /// <param name="strict">
+    /// Whether the API guarantees that the input matches the schema. The API refuses requests whose strict schemas are too
+    /// complex together, so the largest tools are not strict; their input is checked here instead.
+    /// </param>
+    protected static BetaToolUnion Define(string name, string description, string properties, bool strict = true)
     {
         var parsed = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(properties)!;
         return new BetaTool
         {
             Name = name,
             Description = description,
-            Strict = true, // the input always has the right fields and types
+            Strict = strict,
             InputSchema = InputSchema.FromRawUnchecked(new Dictionary<string, JsonElement>
             {
                 ["type"] = JsonSerializer.SerializeToElement("object"),

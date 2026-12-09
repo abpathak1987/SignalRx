@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SignalRx.Domain.Accounts;
 using SignalRx.Domain.Patterns;
+using SignalRx.Infrastructure.FieldSets;
 using SignalRx.Infrastructure.Persistence;
 
 namespace SignalRx.Api.Controllers;
@@ -132,11 +133,24 @@ public class PatternsController(CurrentUser currentUser, SignalRxDbContext db) :
         return await SaveAsync(pattern, StatusCodes.Status200OK, cancellationToken);
     }
 
-    /// <summary>Deletes one or more patterns. Ids that are already gone, or not in this workspace, are ignored.</summary>
+    /// <summary>
+    /// Deletes one or more patterns, unless a field set uses one of them. Ids that are already gone, or not in this
+    /// workspace, are ignored.
+    /// </summary>
     [HttpPost("delete")]
     public async Task<IActionResult> Delete(DeleteRequest request, CancellationToken cancellationToken)
     {
         var user = (await currentUser.FindAsync())!;
+        var usage = await FieldSetUsage.ReadAsync(db, user.WorkspaceId, cancellationToken);
+        var patterns = await PatternsOf(user).Where(pattern => request.Ids.Contains(pattern.Id))
+            .Select(pattern => new { pattern.Id, pattern.Name }).ToListAsync(cancellationToken);
+        if (patterns.FirstOrDefault(pattern => usage.OfPattern(pattern.Id).Count > 0) is { } inUse)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: $"“{inUse.Name}” is used in the field set “{usage.OfPattern(inUse.Id)[0]}”. Remove it from there first.");
+        }
+
         await PatternsOf(user).Where(pattern => request.Ids.Contains(pattern.Id)).ExecuteDeleteAsync(cancellationToken);
         return NoContent();
     }

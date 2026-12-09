@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SignalRx.Api.Clients;
 using SignalRx.Domain.Accounts;
+using SignalRx.Domain.FieldSets;
 using SignalRx.Domain.Indeo;
 using SignalRx.Domain.Lists;
 using SignalRx.Domain.Patterns;
@@ -61,6 +62,23 @@ public class IndeoPatternModel
     public DateTime? UpdatedAt { get; init; }
 }
 
+/// <summary>A field set on the field set page: what the user has open, or what the assistant offers.</summary>
+public class IndeoFieldSetModel
+{
+    /// <summary>Null if the field set was never saved.</summary>
+    public Guid? Id { get; init; }
+
+    public string? Name { get; init; }
+
+    public string? Description { get; init; }
+
+    [Required, MaxLength(FieldSet.MaxFields)]
+    public Field?[] Fields { get; init; } = [];
+
+    /// <summary>In an answer: the saved version that the draft is based on, if it is not based on the open field set.</summary>
+    public DateTime? UpdatedAt { get; init; }
+}
+
 public class IndeoTurnModel
 {
     [Required, MaxLength(IndeoRequest.QuestionMaxLength)]
@@ -84,11 +102,13 @@ public class AskIndeoRequest
 
     /// <summary>The same for a pattern. At most one of them is open.</summary>
     public IndeoPatternModel? OpenPattern { get; init; }
+
+    public IndeoFieldSetModel? OpenFieldSet { get; init; }
 }
 
 /// <summary>An answer, with at most one draft for the user to check and save. Nothing is saved yet.</summary>
 /// <param name="IsNew">Whether the draft is something new, rather than a change to what exists.</param>
-public record AskIndeoResponse(string Answer, bool IsNew, IndeoListModel? List, IndeoPatternModel? Pattern);
+public record AskIndeoResponse(string Answer, bool IsNew, IndeoListModel? List, IndeoPatternModel? Pattern, IndeoFieldSetModel? FieldSet);
 
 /// <summary>The assistant. It only drafts: the user saves with the normal endpoints.</summary>
 [ApiController]
@@ -119,8 +139,8 @@ public class IndeoController(CurrentUser currentUser, ClientDirectory clients, I
             var answer = await agent.AskAsync(
                 user, request.Question.Trim(),
                 [.. request.Earlier.Select(turn => new IndeoTurn(turn.Question, turn.Answer))],
-                ToList(request.OpenList), ToPattern(request.OpenPattern), cancellationToken);
-            return new AskIndeoResponse(answer.Text, answer.IsNew, ToModel(answer.List), ToModel(answer.Pattern));
+                ToList(request.OpenList), ToPattern(request.OpenPattern), ToFieldSet(request.OpenFieldSet), cancellationToken);
+            return new AskIndeoResponse(answer.Text, answer.IsNew, ToModel(answer.List), ToModel(answer.Pattern), ToModel(answer.FieldSet));
         }
         catch (IndeoException exception)
         {
@@ -140,6 +160,18 @@ public class IndeoController(CurrentUser currentUser, ClientDirectory clients, I
     private static IndeoPattern? ToPattern(IndeoPatternModel? model) => model is null ? null : new(
         model.Id, model.Name ?? "", model.Description, [.. model.Elements.Select(element => element ?? new())],
         model.Delimiter ?? "", model.IsUnlocked, model.RequiresUniqueness);
+
+    private static IndeoFieldSet? ToFieldSet(IndeoFieldSetModel? model) => model is null ? null : new(
+        model.Id, model.Name ?? "", model.Description, [.. model.Fields.Select(field => field ?? new())]);
+
+    private static IndeoFieldSetModel? ToModel(IndeoFieldSet? set) => set is null ? null : new()
+    {
+        Id = set.Id,
+        Name = set.Name,
+        Description = set.Description,
+        Fields = set.Fields,
+        UpdatedAt = set.UpdatedAt,
+    };
 
     private static IndeoPatternModel? ToModel(IndeoPattern? pattern) => pattern is null ? null : new()
     {

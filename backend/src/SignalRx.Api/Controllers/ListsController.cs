@@ -5,13 +5,16 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SignalRx.Domain.Accounts;
 using SignalRx.Domain.Lists;
+using SignalRx.Infrastructure.FieldSets;
 using SignalRx.Infrastructure.Persistence;
 
 namespace SignalRx.Api.Controllers;
 
+/// <param name="FieldSets">The names of the field sets that use the list.</param>
 public record ListResponse(
     Guid Id, string Name, string? Description, ListType Type,
-    string CreatedBy, DateTime CreatedAt, string UpdatedBy, DateTime UpdatedAt);
+    string CreatedBy, DateTime CreatedAt, string UpdatedBy, DateTime UpdatedAt,
+    IReadOnlyList<string> FieldSets);
 
 /// <summary>A list with its values.</summary>
 public record ListDetailsResponse(
@@ -56,10 +59,6 @@ public class ListsController(CurrentUser currentUser, SignalRxDbContext db) : Co
 {
     protected virtual ListKind Kind => ListKind.Standard;
 
-    private static readonly Expression<Func<ValueList, ListResponse>> ToResponse = list => new ListResponse(
-        list.Id, list.Name, list.Description, list.Type,
-        list.CreatedBy.Name, list.CreatedAt, list.UpdatedBy.Name, list.UpdatedAt);
-
     private static readonly Expression<Func<ValueList, ListDetailsResponse>> ToDetails = list => new ListDetailsResponse(
         list.Id, list.Name, list.Description, list.Type,
         list.CreatedBy.Name, list.CreatedAt, list.UpdatedBy.Name, list.UpdatedAt,
@@ -70,9 +69,27 @@ public class ListsController(CurrentUser currentUser, SignalRxDbContext db) : Co
     public async Task<IReadOnlyList<ListResponse>> GetAll(CancellationToken cancellationToken)
     {
         var user = (await currentUser.FindAsync())!;
-        return await ListsOf(user)
+        var lists = await ListsOf(user)
             .OrderByDescending(list => list.UpdatedAt).ThenBy(list => list.Id)
-            .Select(ToResponse).ToListAsync(cancellationToken);
+            .Select(list => new
+            {
+                list.Id,
+                list.Name,
+                list.Description,
+                list.Type,
+                CreatedBy = list.CreatedBy.Name,
+                list.CreatedAt,
+                UpdatedBy = list.UpdatedBy.Name,
+                list.UpdatedAt,
+            })
+            .ToListAsync(cancellationToken);
+        var usage = await FieldSetUsage.ReadAsync(db, user.WorkspaceId, cancellationToken);
+        return
+        [
+            .. lists.Select(list => new ListResponse(
+                list.Id, list.Name, list.Description, list.Type,
+                list.CreatedBy, list.CreatedAt, list.UpdatedBy, list.UpdatedAt, usage.OfList(list.Id))),
+        ];
     }
 
     [HttpGet("{id:guid}")]
@@ -142,11 +159,24 @@ public class ListsController(CurrentUser currentUser, SignalRxDbContext db) : Co
         return await SaveAsync(list, StatusCodes.Status200OK, cancellationToken);
     }
 
-    /// <summary>Deletes one or more lists. Ids that are already gone, or not in this workspace and section, are ignored.</summary>
+    /// <summary>
+    /// Deletes one or more lists, unless a field set uses one of them. Ids that are already gone, or not in this workspace and
+    /// section, are ignored.
+    /// </summary>
     [HttpPost("delete")]
     public async Task<IActionResult> Delete(DeleteRequest request, CancellationToken cancellationToken)
     {
         var user = (await currentUser.FindAsync())!;
+        var usage = await FieldSetUsage.ReadAsync(db, user.WorkspaceId, cancellationToken);
+        var used = await ListsOf(user).Where(list => request.Ids.Contains(list.Id)).Select(list => new { list.Id, list.Name })
+            .ToListAsync(cancellationToken);
+        if (used.FirstOrDefault(list => usage.OfList(list.Id).Count > 0) is { } inUse)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: $"“{inUse.Name}” is used in the field set “{usage.OfList(inUse.Id)[0]}”. Remove it from there first.");
+        }
+
         await ListsOf(user).Where(list => request.Ids.Contains(list.Id))
             .ExecuteDeleteAsync(cancellationToken);
         return NoContent();

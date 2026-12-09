@@ -23,9 +23,12 @@ test('an admin creates, edits and deletes a pattern', async ({ page }) => {
   await page.getByTestId('pattern-name').fill(name);
   await page.getByTestId('pattern-description').fill('For links');
 
+  // The new element gets the focus.
   await page.getByTestId('add-constant').click();
-  await page.keyboard.type('SRX'); // the new element has the focus
+  await expect(page.locator('#element-0')).toBeFocused();
+  await page.keyboard.type('SRX');
   await page.getByTestId('add-variable').click();
+  await expect(page.locator('#element-1')).toBeFocused();
   await page.keyboard.type('Channel');
   await page.getByTestId('add-autoNumber').click();
   await element(page, 3).getByLabel('Start at').fill('12');

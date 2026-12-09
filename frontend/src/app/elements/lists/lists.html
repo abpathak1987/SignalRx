@@ -124,6 +124,15 @@
                 @case ('type') {
                   <td>{{ typeLabel(list.type) }}</td>
                 }
+                @case ('fieldSets') {
+                  <td data-testid="list-field-sets">
+                    @for (name of list.fieldSets; track name) {
+                      <span class="tag">{{ name }}</span>
+                    } @empty {
+                      –
+                    }
+                  </td>
+                }
                 @default {
                   <td>–</td>
                 }

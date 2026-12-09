@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { WritableSignal, computed, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -57,7 +58,8 @@ export class Overview<Item extends OverviewItem, Key extends string> {
   /** The items that the user is asked about deleting. */
   readonly deleting = signal<Item[] | null>(null);
   readonly deleteBusy = signal(false);
-  readonly deleteFailed = signal(false);
+  /** Why the delete failed, or null. */
+  readonly deleteError = signal<string | null>(null);
 
   constructor(private readonly options: Options<Item, Key>) {
     this.sort = signal(options.sort);
@@ -97,7 +99,7 @@ export class Overview<Item extends OverviewItem, Key extends string> {
   }
 
   askToDelete(items: Item[]) {
-    this.deleteFailed.set(false);
+    this.deleteError.set(null);
     this.deleting.set(items);
   }
 
@@ -106,15 +108,20 @@ export class Overview<Item extends OverviewItem, Key extends string> {
     if (!items || this.deleteBusy()) return;
     const ids = new Set(items.map(({ id }) => id));
     this.deleteBusy.set(true);
-    this.deleteFailed.set(false);
+    this.deleteError.set(null);
     this.options.delete([...ids]).subscribe({
       next: () => {
         this.items.update((all) => (all ?? []).filter(({ id }) => !ids.has(id)));
         this.deleting.set(null);
         this.deleteBusy.set(false);
       },
-      error: () => {
-        this.deleteFailed.set(true);
+      error: (error: HttpErrorResponse) => {
+        // Such as something that is still in use.
+        this.deleteError.set(
+          error.status === 409 && error.error?.title
+            ? error.error.title
+            : 'We could not delete it. Try again.',
+        );
         this.deleteBusy.set(false);
       },
     });

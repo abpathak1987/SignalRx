@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SignalRx.Domain.Accounts;
 using SignalRx.Domain.Indeo;
+using SignalRx.Domain.FieldSets;
 using SignalRx.Domain.Lists;
 using SignalRx.Domain.Patterns;
 
@@ -17,6 +18,8 @@ public class SignalRxDbContext(DbContextOptions<SignalRxDbContext> options) : Db
     public DbSet<ValueList> Lists => Set<ValueList>();
 
     public DbSet<Pattern> Patterns => Set<Pattern>();
+
+    public DbSet<FieldSet> FieldSets => Set<FieldSet>();
 
     public DbSet<IndeoRequest> IndeoRequests => Set<IndeoRequest>();
 

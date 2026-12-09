@@ -75,10 +75,11 @@ Indeo, the assistant, is for admins of clients with `HasIndeo`:
 | Endpoint | Body | Success | Failure |
 | --- | --- | --- | --- |
 | `GET /api/indeo` | | 200 `{ isEnabled, isConnected }` | 403 not an admin |
-| `POST /api/indeo` | `{ question, earlier, openList, openPattern }` | 200 `{ answer, isNew, list, pattern }`, with at most one draft | 400, 403, 404 not enabled, 429 daily limit, 503 with the reason in `title` |
+| `POST /api/indeo` | `{ question, earlier, openList, openPattern, openFieldSet }` | 200 `{ answer, isNew, list, pattern, fieldSet }`, with at most one draft | 400, 403, 404 not enabled, 429 daily limit, 503 with the reason in `title` |
 
 It only drafts; the user saves on the normal page. Never give it a tool that saves or deletes.
 Every page under Elements works with it. For a new one, add a class of tools like `PatternTools` in the backend, and register the page with `frontend/src/app/indeo/indeo.ts` as `PatternEditor` does.
+The automated tests use a stand-in for Claude, so after changing Indeo's tools, ask it one real question: the API refuses tool schemas that are too complex together, which only it can tell.
 
 `User` is `{ id, name, email, role, workspaceId, workspaceName, workspaceIconUrl }`.
 

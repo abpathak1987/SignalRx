@@ -1,0 +1,179 @@
+<app-page-header
+  heading="Field sets"
+  description="The columns that a submission's dataset can have"
+  icon="M4 5h16v14H4zM4 10h16M10 10v9"
+/>
+
+<div class="toolbar">
+  <input
+    class="search"
+    type="search"
+    placeholder="Search"
+    aria-label="Search field sets"
+    data-testid="field-sets-search"
+    [value]="overview.search()"
+    (input)="overview.search.set($any($event.target).value)"
+  />
+  @if (overview.items()) {
+    <span class="count" role="status" data-testid="field-sets-count">
+      {{ overview.visible().length }} {{ overview.visible().length === 1 ? 'item' : 'items' }}
+    </span>
+  }
+  <div class="tools">
+    @if (overview.selected().length) {
+      <button
+        class="button button-secondary"
+        type="button"
+        data-testid="field-sets-delete-selected"
+        (click)="overview.askToDelete(overview.selected())"
+      >
+        Delete {{ overview.selected().length }} selected
+      </button>
+    }
+    <app-column-picker
+      [columns]="columns"
+      [selected]="shownColumnIds()"
+      (applied)="applyColumns($event)"
+    />
+    <a class="button" routerLink="create" data-testid="field-sets-create">Create field set</a>
+  </div>
+</div>
+
+@if (overview.loadFailed()) {
+  <p class="form-error" role="alert">
+    We could not load the field sets.
+    <button class="link-button" type="button" (click)="overview.load()">Try again</button>
+  </p>
+} @else if (overview.items() === null) {
+  <p>Loading…</p>
+} @else {
+  <div class="table-card">
+    <table data-testid="field-sets">
+      <thead>
+        <tr>
+          <th class="check">
+            <input
+              type="checkbox"
+              aria-label="Select all field sets"
+              [disabled]="!overview.visible().length"
+              [checked]="overview.allSelected()"
+              [indeterminate]="!overview.allSelected() && overview.selected().length > 0"
+              (change)="overview.toggleAll()"
+            />
+          </th>
+          @for (column of shownColumns(); track column.id) {
+            @if (column.sortKey; as key) {
+              <th [appSortHeader]="key" [overview]="overview" [class.name]="column.id === 'name'">
+                {{ column.label }}
+              </th>
+            } @else {
+              <th>{{ column.label }}</th>
+            }
+          }
+          <th class="actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (set of overview.visible(); track set.id) {
+          <tr [class.selected]="overview.isSelected(set)">
+            <td class="check">
+              <input
+                type="checkbox"
+                [attr.aria-label]="'Select ' + set.name"
+                [checked]="overview.isSelected(set)"
+                (change)="overview.toggle(set)"
+              />
+            </td>
+            @for (column of shownColumns(); track column.id) {
+              @switch (column.id) {
+                @case ('name') {
+                  <td class="name">
+                    <a [routerLink]="set.id">{{ set.name }}</a>
+                    @if (set.description) {
+                      <small>{{ set.description }}</small>
+                    }
+                  </td>
+                }
+                @case ('createdBy') {
+                  <td>{{ set.createdBy }}</td>
+                }
+                @case ('createdAt') {
+                  <td><app-timestamp [value]="set.createdAt" /></td>
+                }
+                @case ('updatedBy') {
+                  <td>{{ set.updatedBy }}</td>
+                }
+                @case ('updatedAt') {
+                  <td><app-timestamp [value]="set.updatedAt" /></td>
+                }
+                @case ('fields') {
+                  <td>{{ set.fieldCount }}</td>
+                }
+                @case ('lists') {
+                  <td data-testid="field-set-lists">
+                    @if (set.lists.length) {
+                      @let all = expanded().has(set.id);
+                      <div class="tags">
+                        @for (list of set.lists; track list.id) {
+                          @if (all || $index < shownLists) {
+                            <a class="tag" [routerLink]="listLink(list)" [title]="list.name">
+                              {{ list.name }}
+                            </a>
+                          }
+                        }
+                        @if (set.lists.length > shownLists) {
+                          <button
+                            class="more"
+                            type="button"
+                            [attr.aria-expanded]="all"
+                            (click)="toggleLists(set)"
+                          >
+                            {{
+                              all
+                                ? 'Show less'
+                                : 'Show ' + (set.lists.length - shownLists) + ' more'
+                            }}
+                          </button>
+                        }
+                      </div>
+                    } @else {
+                      –
+                    }
+                  </td>
+                }
+                @default {
+                  <td>–</td>
+                }
+              }
+            }
+            <td class="actions">
+              <app-popover #menu [label]="'Actions for ' + set.name" testId="field-set-actions">
+                <svg trigger viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3" />
+                </svg>
+                <a class="menu-item" [routerLink]="set.id">Edit</a>
+                <button
+                  class="menu-item"
+                  type="button"
+                  (click)="menu.close(); overview.askToDelete([set])"
+                >
+                  Delete
+                </button>
+              </app-popover>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (!overview.items()?.length) {
+      <div class="empty" data-testid="field-sets-empty">
+        <p>There are no field sets yet.</p>
+        <a class="button" routerLink="create">Create the first field set</a>
+      </div>
+    } @else if (!overview.visible().length) {
+      <div class="empty"><p>No field sets match your search.</p></div>
+    }
+  </div>
+}
+
+<app-delete-dialog [overview]="overview" noun="field set" />

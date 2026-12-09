@@ -40,7 +40,11 @@ export class IndeoPanel {
 
   protected describeSize(draft: IndeoDraft) {
     const [count, noun] =
-      draft.kind === 'pattern' ? [draft.elements.length, 'element'] : [draft.rows.length, 'row'];
+      draft.kind === 'pattern'
+        ? [draft.elements.length, 'element']
+        : draft.kind === 'fieldSet'
+          ? [draft.fields.length, 'field']
+          : [draft.rows.length, 'row'];
     return `${count} ${noun}${count === 1 ? '' : 's'}`;
   }
 

@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { poweredLists, standardLists } from '../elements/lists/list-kind';
 import { ListType } from '../elements/lists/lists-api';
+import { Field } from '../elements/field-sets/fields';
 import { PatternContent } from '../elements/patterns/patterns-api';
 import { toFormErrors } from '../shared/form-errors';
 
@@ -26,7 +27,16 @@ export interface IndeoPattern extends Omit<PatternContent, 'description'> {
   description: string | null;
 }
 
-export type IndeoContent = IndeoList | IndeoPattern;
+/** The same for a field set. */
+export interface IndeoFieldSet {
+  kind: 'fieldSet';
+  id: string | null;
+  name: string;
+  description: string | null;
+  fields: Field[];
+}
+
+export type IndeoContent = IndeoList | IndeoPattern | IndeoFieldSet;
 
 /** `updatedAt` is the saved version that the draft is based on, or null if it is based on the open page. */
 export type IndeoDraft<T extends IndeoContent = IndeoContent> = T & { updatedAt: string | null };
@@ -37,6 +47,7 @@ interface Answer {
   isNew: boolean;
   list: IndeoDraft<IndeoList> | null;
   pattern: Omit<IndeoDraft<IndeoPattern>, 'kind'> | null;
+  fieldSet: Omit<IndeoDraft<IndeoFieldSet>, 'kind'> | null;
 }
 
 /** A question and, once it is there, its answer or what went wrong. */
@@ -62,6 +73,7 @@ const paths: Record<IndeoContent['kind'], string> = {
   standard: standardLists.path,
   powered: poweredLists.path,
   pattern: 'patterns',
+  fieldSet: 'field-sets',
 };
 
 const MAX_EARLIER = 10; // The API accepts no more.
@@ -113,16 +125,20 @@ export class Indeo {
     const content = this.page?.openContent() ?? null;
     // An untouched page for something new says nothing about what the user wants.
     const open = content && isBlank(content) ? null : content;
-    const openList = open?.kind === 'pattern' ? null : open;
+    const openList = open?.kind === 'standard' || open?.kind === 'powered' ? open : null;
     const openPattern = open?.kind === 'pattern' ? open : null;
+    const openFieldSet = open?.kind === 'fieldSet' ? open : null;
     const url = this.router.url;
 
     this.turns.update((turns) => [...turns, { question }]);
     this.request = this.http
-      .post<Answer>('/api/indeo', { question, earlier, openList, openPattern })
+      .post<Answer>('/api/indeo', { question, earlier, openList, openPattern, openFieldSet })
       .subscribe({
-        next: ({ answer, isNew, list, pattern }) => {
-          const draft = list ?? (pattern && { ...pattern, kind: 'pattern' as const });
+        next: ({ answer, isNew, list, pattern, fieldSet }) => {
+          const draft: IndeoDraft | null =
+            list ??
+            (pattern && { ...pattern, kind: 'pattern' }) ??
+            (fieldSet && { ...fieldSet, kind: 'fieldSet' });
           this.updateLast({ answer });
           if (!draft) return;
           if (!isNew && !draft.updatedAt) {
@@ -216,7 +232,12 @@ export class Indeo {
 }
 
 function isBlank(content: IndeoContent) {
-  const parts = content.kind === 'pattern' ? content.elements : content.rows;
+  const parts =
+    content.kind === 'pattern'
+      ? content.elements
+      : content.kind === 'fieldSet'
+        ? content.fields
+        : content.rows;
   return !content.id && !content.name && !parts.length;
 }
 

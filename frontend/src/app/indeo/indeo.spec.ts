@@ -126,6 +126,7 @@ describe('Indeo', () => {
       earlier: [],
       openList: null,
       openPattern: null,
+      openFieldSet: null,
     });
     expect(byTestId<HTMLButtonElement>('indeo-send').disabled).toBe(true);
     request.flush({ answer: 'Here is Country.', list: country, isNew: true });
@@ -243,6 +244,36 @@ describe('Indeo', () => {
     const save = http.expectOne({ method: 'PUT', url: '/api/patterns/web' });
     expect(save.request.body).toMatchObject({ delimiter: '_', updatedAt: webCode.updatedAt });
     save.flush({ ...webCode, delimiter: '_' });
+  });
+
+  it('fills in a new field set on its page', async () => {
+    await open('/app');
+    const fieldSet = {
+      id: null,
+      name: 'Paid search',
+      description: null,
+      fields: [{ name: 'Campaign', description: null, isRequired: true, type: 'text' }],
+      updatedAt: null,
+    };
+    (await ask('Make a field set')).flush({
+      answer: 'Here.',
+      list: null,
+      pattern: null,
+      fieldSet,
+      isNew: true,
+    });
+    await vi.waitFor(() =>
+      expect(TestBed.inject(Router).url).toBe('/app/elements/field-sets/create'),
+    );
+    await vi.waitFor(() =>
+      http.expectOne('/api/field-sets/options').flush({ lists: [], patterns: [] }),
+    );
+    await harness.fixture.whenStable();
+    // Once it is filled in, the page checks for lists and patterns that are new.
+    http.expectOne('/api/field-sets/options').flush({ lists: [], patterns: [] });
+    expect(value('field-set-name')).toBe('Paid search');
+    expect(byTestId('fields').textContent).toContain('Campaign');
+    expect(byTestId('indeo-draft').textContent).toContain('1 field');
   });
 
   it('shows why it cannot answer, tries again and remembers the conversation', async () => {

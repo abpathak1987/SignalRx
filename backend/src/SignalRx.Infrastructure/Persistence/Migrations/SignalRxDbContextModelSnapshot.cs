@@ -16,7 +16,7 @@ partial class SignalRxDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208232447_RenameIndeoDraftedName";
+    public override string LastMigrationId => "20261209044036_AddFieldSets";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -138,6 +138,52 @@ partial class SignalRxDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("[Slug] IS NOT NULL");
 
                 b.ToTable("Workspaces");
+            });
+
+        modelBuilder.Entity("SignalRx.Domain.FieldSets.FieldSet", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("CreatedById")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<string>("Fields")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .IsConcurrencyToken()
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("UpdatedById")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CreatedById");
+
+                b.HasIndex("UpdatedById");
+
+                b.HasIndex("WorkspaceId", "Name")
+                    .IsUnique();
+
+                b.ToTable("FieldSets");
             });
 
         modelBuilder.Entity("SignalRx.Domain.Indeo.IndeoRequest", b =>
@@ -322,6 +368,31 @@ partial class SignalRxDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Workspace");
+            });
+
+        modelBuilder.Entity("SignalRx.Domain.FieldSets.FieldSet", b =>
+            {
+                b.HasOne("SignalRx.Domain.Accounts.User", "CreatedBy")
+                    .WithMany()
+                    .HasForeignKey("CreatedById")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("SignalRx.Domain.Accounts.User", "UpdatedBy")
+                    .WithMany()
+                    .HasForeignKey("UpdatedById")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("SignalRx.Domain.Accounts.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("CreatedBy");
+
+                b.Navigation("UpdatedBy");
             });
 
         modelBuilder.Entity("SignalRx.Domain.Indeo.IndeoRequest", b =>

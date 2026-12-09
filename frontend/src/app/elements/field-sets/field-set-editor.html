@@ -1,0 +1,252 @@
+@let fieldSetName = draft().name.trim() || 'Untitled field set';
+<app-breadcrumbs
+  section="Elements"
+  parent="Field sets"
+  [parentLink]="overviewLink"
+  [page]="id() ? fieldSetName : 'Untitled field set'"
+/>
+<h1 class="visually-hidden">{{ id() ? 'Edit field set' : 'Create a field set' }}</h1>
+
+@if (loadError() === 'missing') {
+  <p class="form-error" role="alert">This field set does not exist. Someone may have deleted it.</p>
+} @else if (loadError()) {
+  <p class="form-error" role="alert">
+    We could not load the field set.
+    <button class="link-button" type="button" (click)="load()">Try again</button>
+  </p>
+} @else if (loading()) {
+  <p>Loading…</p>
+} @else {
+  <div [inert]="busy()" data-testid="field-set-editor">
+    <div class="top">
+      <div class="title">
+        <input
+          class="set-name"
+          type="text"
+          placeholder="Untitled field set"
+          maxlength="150"
+          autocomplete="off"
+          aria-label="Field set name"
+          aria-describedby="field-set-name-error"
+          data-testid="field-set-name"
+          [attr.aria-invalid]="!!errors().fields['name']"
+          [value]="draft().name"
+          (input)="change({ name: $any($event.target).value })"
+        />
+        <button
+          class="icon-button"
+          type="button"
+          title="Settings"
+          aria-label="Settings"
+          data-testid="field-set-settings"
+          (click)="settingsOpen.set(true)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+        </button>
+      </div>
+      <button
+        class="button"
+        type="button"
+        data-testid="field-set-save"
+        [disabled]="busy() || !changed()"
+        (click)="save()"
+      >
+        {{ busy() ? 'Saving…' : 'Save' }}
+      </button>
+    </div>
+    @if (errors().fields['name']; as message) {
+      <p id="field-set-name-error" class="field-error" role="alert">{{ message }}</p>
+    }
+    <div class="facts">
+      @if (draft().description; as description) {
+        <p class="description">{{ description }}</p>
+      }
+      <span role="status" data-testid="field-set-status">
+        @if (fieldSet(); as saved) {
+          @if (changed()) {
+            Unsaved changes
+          } @else {
+            Saved {{ saved.updatedAt | date: 'MMM d, y, h:mm a' }}
+          }
+        } @else {
+          Never saved
+        }
+      </span>
+      <span class="pill" data-testid="field-set-count">
+        {{ draft().fields.length }} {{ draft().fields.length === 1 ? 'field' : 'fields' }}
+      </span>
+    </div>
+
+    @if (messages().length) {
+      <div class="form-error" role="alert" data-testid="field-set-error">
+        @for (message of messages(); track $index) {
+          <div>{{ message }}</div>
+        }
+      </div>
+    }
+
+    @if (draft().fields.length) {
+      <div class="toolbar">
+        <input
+          class="search"
+          type="search"
+          placeholder="Search"
+          aria-label="Search fields"
+          data-testid="fields-search"
+          [value]="search()"
+          (input)="search.set($any($event.target).value)"
+        />
+        <select
+          class="filter"
+          aria-label="Type"
+          data-testid="fields-type"
+          (change)="typeFilter.set($any($event.target).value)"
+        >
+          <option value="" [selected]="!typeFilter()">All types</option>
+          @for (type of types; track type.id) {
+            <option [value]="type.id" [selected]="type.id === typeFilter()">
+              {{ type.label }}
+            </option>
+          }
+        </select>
+        <button
+          class="button add"
+          type="button"
+          data-testid="add-field"
+          [disabled]="draft().fields.length >= maxFields"
+          (click)="addField()"
+        >
+          <span aria-hidden="true">+</span> Add field
+        </button>
+      </div>
+
+      <div class="table-card">
+        <table data-testid="fields">
+          <thead>
+            <tr>
+              <th class="number">#</th>
+              <th>Name</th>
+              <th>Type</th>
+              <th class="details">Details</th>
+              <th class="actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of visible(); track row.index) {
+              @let field = row.field;
+              @let error = errors().fields['fields[' + row.index + ']'];
+              <tr [class.invalid]="!!error" data-testid="field-row">
+                <td class="number">{{ row.index + 1 }}</td>
+                <td class="field-name">
+                  <button class="link-button" type="button" (click)="editField(row.index)">
+                    {{ field.name }}
+                  </button>
+                  @if (field.isRequired) {
+                    <span class="required">Required</span>
+                  }
+                  @if (field.description) {
+                    <small>{{ field.description }}</small>
+                  }
+                  @if (error) {
+                    <p class="field-error" role="alert">{{ error }}</p>
+                  }
+                </td>
+                <td>{{ typeLabel(field.type) }}</td>
+                <td class="details">{{ details(field) || '–' }}</td>
+                <td class="actions">
+                  <div>
+                    @if (!isFiltered()) {
+                      <button
+                        class="icon-button"
+                        type="button"
+                        title="Move up"
+                        [attr.aria-label]="'Move up: ' + field.name"
+                        [disabled]="row.index === 0"
+                        (click)="move(row.index, -1)"
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 19V5M6 11l6-6 6 6" />
+                        </svg>
+                      </button>
+                      <button
+                        class="icon-button"
+                        type="button"
+                        title="Move down"
+                        [attr.aria-label]="'Move down: ' + field.name"
+                        [disabled]="row.index === draft().fields.length - 1"
+                        (click)="move(row.index, 1)"
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 5v14M6 13l6 6 6-6" />
+                        </svg>
+                      </button>
+                    }
+                    <button
+                      class="icon-button"
+                      type="button"
+                      title="Remove"
+                      [attr.aria-label]="'Remove: ' + field.name"
+                      (click)="remove(row.index)"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6 6 18" />
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (!visible().length) {
+          <div class="empty"><p>No fields match your search.</p></div>
+        }
+      </div>
+    } @else {
+      <div class="start" data-testid="fields-empty">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M10 10v9" /></svg>
+        <p>Add fields to build your field set</p>
+        <button class="button" type="button" data-testid="add-field" (click)="addField()">
+          <span aria-hidden="true">+</span> Add field
+        </button>
+      </div>
+    }
+  </div>
+}
+
+@if (editing(); as editing) {
+  <app-field-drawer
+    [field]="editing.field"
+    [others]="otherFields()"
+    [options]="options()"
+    [isNew]="editing.index === null"
+    (applied)="applyField($event)"
+    (closed)="this.editing.set(null)"
+  />
+}
+
+@if (settingsOpen()) {
+  <app-dialog heading="Field set settings" (closed)="settingsOpen.set(false)">
+    <form (submit)="$event.preventDefault(); applySettings(text.value)">
+      <div class="field">
+        <label for="field-set-description">Description (optional)</label>
+        <textarea
+          #text
+          id="field-set-description"
+          rows="3"
+          maxlength="500"
+          data-testid="field-set-description"
+          [value]="draft().description"
+        ></textarea>
+      </div>
+      <div class="dialog-actions">
+        <button class="button button-secondary" type="button" (click)="settingsOpen.set(false)">
+          Cancel
+        </button>
+        <button class="button" type="submit" data-testid="field-set-settings-apply">Apply</button>
+      </div>
+    </form>
+  </app-dialog>
+}
+
+<app-unsaved-changes [changed]="changed()" noun="field set" />

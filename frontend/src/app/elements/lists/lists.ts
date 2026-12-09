@@ -23,8 +23,8 @@ const columns: ListColumn[] = [
   { id: 'updatedBy', label: 'Updated by', isDefault: true },
   { id: 'updatedAt', label: 'Updated date', isDefault: true, sortKey: 'updatedAt' },
   { id: 'type', label: 'Type', isDefault: true, sortKey: 'type' },
-  // How many of each use the list. Empty until those pages exist.
   { id: 'fieldSets', label: 'Field sets', isDefault: true },
+  // Empty until that page exists.
   { id: 'templates', label: 'Templates', isDefault: true },
 ];
 
