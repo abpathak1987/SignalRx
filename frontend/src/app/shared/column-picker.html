@@ -1,0 +1,30 @@
+<app-popover label="Select columns" testId="columns" (opened)="start()">
+  <svg trigger viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M5 5v14M11 5v14M17 8v8M14 12h6" />
+  </svg>
+  <fieldset data-testid="column-picker">
+    <legend>Select columns</legend>
+    <div class="options">
+      <label>
+        <input
+          type="checkbox"
+          [checked]="all()"
+          [indeterminate]="!all() && draft().size > 0"
+          (change)="toggleAll()"
+        />
+        Select all
+      </label>
+      @for (column of columns(); track column.id) {
+        <label>
+          <input type="checkbox" [checked]="draft().has(column.id)" (change)="toggle(column.id)" />
+          {{ column.label }}
+        </label>
+      }
+    </div>
+    <div class="actions">
+      <button class="reset" type="button" (click)="reset()">Reset</button>
+      <button class="button button-secondary" type="button" (click)="cancel()">Cancel</button>
+      <button class="button" type="button" [disabled]="!canApply()" (click)="apply()">Apply</button>
+    </div>
+  </fieldset>
+</app-popover>

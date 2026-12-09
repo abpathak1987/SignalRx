@@ -1,0 +1,111 @@
+<app-page-header
+  heading="Patterns"
+  description="How the tracking codes of your submissions are put together"
+  icon="M4 7h4v10H4zM10 7h4v10h-4zM16 7h4v10h-4z"
+/>
+
+<div class="toolbar">
+  <input
+    class="search"
+    type="search"
+    placeholder="Search"
+    aria-label="Search patterns"
+    data-testid="patterns-search"
+    [value]="overview.search()"
+    (input)="overview.search.set($any($event.target).value)"
+  />
+  @if (overview.items()) {
+    <span class="count" role="status" data-testid="patterns-count">
+      {{ overview.visible().length }} {{ overview.visible().length === 1 ? 'item' : 'items' }}
+    </span>
+  }
+  <div class="tools">
+    @if (overview.selected().length) {
+      <button
+        class="button button-secondary"
+        type="button"
+        data-testid="patterns-delete-selected"
+        (click)="overview.askToDelete(overview.selected())"
+      >
+        Delete {{ overview.selected().length }} selected
+      </button>
+    }
+    <a class="button" routerLink="create" data-testid="patterns-create">Create pattern</a>
+  </div>
+</div>
+
+@if (overview.loadFailed()) {
+  <p class="form-error" role="alert">
+    We could not load the patterns.
+    <button class="link-button" type="button" (click)="overview.load()">Try again</button>
+  </p>
+} @else if (overview.items() === null) {
+  <p>Loading…</p>
+} @else {
+  <div class="table-card">
+    <table data-testid="patterns">
+      <thead>
+        <tr>
+          <th class="check">
+            <input
+              type="checkbox"
+              aria-label="Select all patterns"
+              [disabled]="!overview.visible().length"
+              [checked]="overview.allSelected()"
+              [indeterminate]="!overview.allSelected() && overview.selected().length > 0"
+              (change)="overview.toggleAll()"
+            />
+          </th>
+          <th class="name" appSortHeader="name" [overview]="overview">Name</th>
+          <th appSortHeader="updatedAt" [overview]="overview">Updated date</th>
+          <th class="name" appSortHeader="description" [overview]="overview">Description</th>
+          <th class="actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (pattern of overview.visible(); track pattern.id) {
+          <tr [class.selected]="overview.isSelected(pattern)">
+            <td class="check">
+              <input
+                type="checkbox"
+                [attr.aria-label]="'Select ' + pattern.name"
+                [checked]="overview.isSelected(pattern)"
+                (change)="overview.toggle(pattern)"
+              />
+            </td>
+            <td class="name">
+              <a [routerLink]="pattern.id">{{ pattern.name }}</a>
+            </td>
+            <td><app-timestamp [value]="pattern.updatedAt" /></td>
+            <td class="name">{{ pattern.description ?? '–' }}</td>
+            <td class="actions">
+              <app-popover #menu [label]="'Actions for ' + pattern.name" testId="pattern-actions">
+                <svg trigger viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3" />
+                </svg>
+                <a class="menu-item" [routerLink]="pattern.id">Edit</a>
+                <button
+                  class="menu-item"
+                  type="button"
+                  (click)="menu.close(); overview.askToDelete([pattern])"
+                >
+                  Delete
+                </button>
+              </app-popover>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (!overview.items()?.length) {
+      <div class="empty" data-testid="patterns-empty">
+        <p>There are no patterns yet.</p>
+        <a class="button" routerLink="create">Create the first pattern</a>
+      </div>
+    } @else if (!overview.visible().length) {
+      <div class="empty"><p>No patterns match your search.</p></div>
+    }
+  </div>
+}
+
+<app-delete-dialog [overview]="overview" noun="pattern" />

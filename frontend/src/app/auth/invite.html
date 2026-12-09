@@ -1,0 +1,80 @@
+@if (state(); as state) {
+  @if (state.invitation; as invitation) {
+    <app-auth-layout
+      heading="Create your account"
+      [tagline]="'You are invited to ' + invitation.workspaceName"
+    >
+      @if (invitation.hasSso) {
+        <!-- A normal form post: the server sends the browser on to the company's login page. -->
+        <form method="post" action="/api/auth/sso">
+          <input type="hidden" name="token" [value]="state.token" />
+          <button class="button" type="submit" data-testid="signup-sso">
+            Continue with {{ invitation.workspaceName }} login
+          </button>
+        </form>
+        <p class="or">or choose a password</p>
+      }
+      <form [formGroup]="form" (ngSubmit)="submit(state.token)" novalidate>
+        @if (errors().form; as message) {
+          <p class="form-error" role="alert" data-testid="signup-error">{{ message }}</p>
+        }
+        <div class="field">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            [value]="invitation.email"
+            autocomplete="username"
+            readonly
+          />
+        </div>
+        <div class="field">
+          <label for="name">Name</label>
+          <input
+            id="name"
+            type="text"
+            formControlName="name"
+            autocomplete="name"
+            data-testid="signup-name"
+            [attr.aria-invalid]="!!errors().fields['name']"
+            aria-describedby="name-error"
+          />
+          @if (errors().fields['name']; as message) {
+            <p id="name-error" class="field-error">{{ message }}</p>
+          }
+        </div>
+        <div class="field">
+          <label for="password">Password (8 characters or more)</label>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            autocomplete="new-password"
+            data-testid="signup-password"
+            [attr.aria-invalid]="!!errors().fields['password']"
+            aria-describedby="password-error"
+          />
+          @if (errors().fields['password']; as message) {
+            <p id="password-error" class="field-error">{{ message }}</p>
+          }
+        </div>
+        <button
+          class="button"
+          [class.button-secondary]="invitation.hasSso"
+          type="submit"
+          data-testid="signup-submit"
+          [disabled]="busy()"
+        >
+          {{ busy() ? 'Creating account…' : 'Create account' }}
+        </button>
+      </form>
+    </app-auth-layout>
+  } @else {
+    <app-auth-layout
+      heading="This invitation is not valid"
+      tagline="It may have expired, been used already, or been replaced by a newer one. Ask your admin for a new link."
+    >
+      <a class="button" routerLink="/login" data-testid="invite-invalid">Go to login</a>
+    </app-auth-layout>
+  }
+}

@@ -1,0 +1,31 @@
+// Long company names may wrap here.
+.button {
+  width: 100%;
+  white-space: normal;
+}
+
+hr {
+  margin: 1.5rem 0;
+  border: 0;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.back,
+.by-invitation {
+  margin: 1rem 0 0;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.demo {
+  margin: 1.5rem 0 0;
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.or {
+  margin: 1.25rem 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}

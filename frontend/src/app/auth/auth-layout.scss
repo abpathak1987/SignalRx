@@ -1,0 +1,103 @@
+:host {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  min-height: 100vh;
+}
+
+.art {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-primary);
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.rings {
+  stroke: var(--color-accent);
+  stroke-opacity: 0.35;
+  stroke-width: 1.5;
+}
+
+.noise {
+  stroke: #8fa0b8;
+  stroke-width: 10;
+}
+
+.signal {
+  stroke: var(--color-accent);
+  stroke-width: 10;
+}
+
+.point {
+  fill: var(--color-accent);
+}
+
+main {
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.5rem;
+}
+
+.content {
+  width: 100%;
+  max-width: 22rem;
+}
+
+.logo {
+  --logo-height: 60px;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+
+.logos {
+  --logo-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 60px;
+  margin-bottom: 40px;
+
+  img {
+    max-width: 9rem;
+    height: var(--logo-height);
+    object-fit: contain;
+  }
+}
+
+.plus {
+  font-size: 1.5rem;
+  color: var(--color-text-muted);
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.tagline {
+  margin: 0.5rem 0 2rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 800px) {
+  :host {
+    grid-template-columns: 1fr;
+  }
+
+  .art {
+    display: none;
+  }
+}

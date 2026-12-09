@@ -21,3 +21,9 @@ appsettings.Local.json
 *.log
 .DS_Store
 Thumbs.db
+# Added by Windows to downloaded files
+*:Zone.Identifier
+
+# Captures of reference products: may hold customer data and session tokens
+reference/*
+!reference/README.md

@@ -1,6 +1,6 @@
 name: signalrx
 
-# docker compose up -d                         SQL Server only, for local development
+# docker compose up -d                         SQL Server and a test identity provider, for local development
 # docker compose --profile app up -d --build   the whole stack
 services:
   sqlserver:
@@ -26,11 +26,25 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__SignalRx: "Server=sqlserver;Database=SignalRx;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+      Indeo__ApiKey: ${ANTHROPIC_API_KEY:-}
     ports:
       - "127.0.0.1:5049:8080"
     depends_on:
       sqlserver:
         condition: service_healthy
+
+  # Stands in for a client's identity provider, to try single sign-on.
+  idp:
+    image: ghcr.io/dexidp/dex:v2.45.1
+    command: [dex, serve, /etc/dex/idp.yaml]
+    volumes:
+      - ./dev/idp.yaml:/etc/dex/idp.yaml:ro
+    ports:
+      - "127.0.0.1:5556:5556"
+    networks:
+      default:
+        # Browsers find *.localhost on this machine, so they and the API can use the same address.
+        aliases: [idp.localhost]
 
   web:
     profiles: [app]

@@ -1,0 +1,78 @@
+@if (pasteError(); as message) {
+  <p class="form-error" role="alert" data-testid="list-paste-error">{{ message }}</p>
+}
+<div class="scroll">
+  <table data-testid="list-grid">
+    <thead>
+      <tr>
+        <th class="number"><span class="visually-hidden">Row</span></th>
+        @for (name of values().columns; track $index; let column = $index) {
+          <th>
+            <div class="heading">
+              <input
+                type="text"
+                maxlength="100"
+                autocomplete="off"
+                [attr.aria-label]="'Name of column ' + (column + 1)"
+                [attr.data-cell]="'column-' + column"
+                [value]="name"
+                (input)="rename(column, $any($event.target).value)"
+              />
+              <app-popover
+                #menu
+                [label]="'Actions for ' + (name || 'column ' + (column + 1))"
+                testId="column-actions"
+              >
+                <svg trigger viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3" />
+                </svg>
+                <button class="menu-item" type="button" (click)="menu.close(); focusName(column)">
+                  Rename
+                </button>
+                @if (values().columns.length < limits().max) {
+                  <button class="menu-item" type="button" (click)="menu.close(); add(column)">
+                    Add column before
+                  </button>
+                  <button class="menu-item" type="button" (click)="menu.close(); add(column + 1)">
+                    Add column after
+                  </button>
+                }
+                @if (values().columns.length > limits().min) {
+                  <button class="menu-item" type="button" (click)="menu.close(); remove(column)">
+                    Delete column
+                  </button>
+                }
+              </app-popover>
+            </div>
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (number of rowNumbers(); track number; let row = $index) {
+        <tr [class.invalid]="invalidRows().has(row)">
+          <th class="number" scope="row">{{ number }}</th>
+          @for (name of values().columns; track $index; let column = $index) {
+            <td>
+              <input
+                type="text"
+                autocomplete="off"
+                [attr.aria-label]="(name || 'Column ' + (column + 1)) + ', row ' + number"
+                [attr.aria-invalid]="invalidRows().has(row) || null"
+                [attr.data-cell]="'cell-' + row + '-' + column"
+                [value]="values().rows[row]?.[column] ?? ''"
+                (input)="set(row, column, $any($event.target).value)"
+                (paste)="paste($event, row, column)"
+                (blur)="leave(row, column)"
+                (keydown.tab)="tab(row, column)"
+                (keydown.enter)="move($event, row + 1, column)"
+                (keydown.arrowdown)="move($event, row + 1, column)"
+                (keydown.arrowup)="move($event, row - 1, column)"
+              />
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

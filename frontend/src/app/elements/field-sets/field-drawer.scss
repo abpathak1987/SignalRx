@@ -1,0 +1,100 @@
+form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.body {
+  flex: 1;
+  padding: 1.25rem;
+  overflow-y: auto;
+}
+
+small {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.choice {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  cursor: pointer;
+
+  input {
+    margin-top: 0.1875rem;
+  }
+
+  small {
+    margin: 0;
+  }
+}
+
+.pair {
+  display: flex;
+  gap: 1rem;
+
+  .field {
+    flex: 1;
+  }
+}
+
+fieldset {
+  padding: 0;
+  border: 0;
+
+  legend {
+    padding: 0;
+    margin-bottom: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+}
+
+.joined {
+  padding: 0;
+  margin: 0 0 0.5rem;
+  list-style: none;
+  counter-reset: part;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+    margin-bottom: 0.25rem;
+    overflow-wrap: anywhere;
+    background: var(--color-background);
+    border-radius: var(--radius);
+    counter-increment: part;
+
+    &::before {
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+      content: counter(part) '.';
+    }
+  }
+
+  .icon-button {
+    width: 2rem;
+    height: 2rem;
+    margin-left: auto;
+    background: none;
+    border-color: transparent;
+  }
+}
+
+.form-error {
+  margin-top: 0.5rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-top: var(--border-width) solid var(--color-border);
+}

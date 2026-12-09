@@ -1,0 +1,87 @@
+<div class="backdrop" (click)="closeOverlay()"></div>
+
+<div class="panel" data-testid="side-nav">
+  <div class="client" [title]="user()?.workspaceName ?? ''">
+    @if (user()?.workspaceIconUrl; as icon) {
+      <img class="client-icon" [src]="icon" alt="" />
+    } @else {
+      <span class="client-icon" aria-hidden="true">{{ user()?.workspaceName?.charAt(0) }}</span>
+    }
+    <span class="label">{{ user()?.workspaceName }}</span>
+  </div>
+
+  <button
+    class="toggle"
+    type="button"
+    data-testid="nav-toggle"
+    aria-controls="side-nav-items"
+    [attr.aria-expanded]="!collapsed()"
+    [attr.aria-label]="collapsed() ? 'Expand navigation' : 'Collapse navigation'"
+    (click)="togglePanel()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM10 5v14" /></svg>
+  </button>
+
+  <nav id="side-nav-items" aria-label="Main">
+    <ng-container *ngTemplateOutlet="list; context: { $implicit: mainItems }" />
+    @if (adminItems().length) {
+      <h2 id="admin-settings"><span class="label">Admin settings</span></h2>
+      <ng-container *ngTemplateOutlet="list; context: { $implicit: adminItems() }" />
+    }
+  </nav>
+
+  <a class="product" routerLink="/app" aria-label="Signal Rx home"><app-logo /></a>
+</div>
+
+<ng-template #list let-items>
+  <ul>
+    @for (item of $any(items); track item.id) {
+      <li>
+        @if (item.link) {
+          <a
+            class="item"
+            [routerLink]="item.link"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: item.link === '/app' }"
+            [title]="collapsed() ? item.label : ''"
+            [attr.data-testid]="'nav-' + item.id"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon" /></svg>
+            <span class="label">{{ item.label }}</span>
+          </a>
+        } @else {
+          <button
+            class="item"
+            type="button"
+            [class.active]="currentGroup() === item.id && !isOpen(item)"
+            [attr.aria-expanded]="isOpen(item)"
+            [attr.aria-controls]="'nav-group-' + item.id"
+            [title]="collapsed() ? item.label : ''"
+            [attr.data-testid]="'nav-' + item.id"
+            (click)="toggleItem(item)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon" /></svg>
+            <span class="label">{{ item.label }}</span>
+            <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+          <ul class="children" [id]="'nav-group-' + item.id" [hidden]="!isOpen(item)">
+            @for (child of item.children; track child.id) {
+              <li>
+                <a
+                  [routerLink]="child.link"
+                  routerLinkActive="active"
+                  ariaCurrentWhenActive="page"
+                  [attr.data-testid]="'nav-' + item.id + '-' + child.id"
+                  >{{ child.label }}</a
+                >
+              </li>
+            }
+          </ul>
+        }
+      </li>
+    }
+  </ul>
+</ng-template>

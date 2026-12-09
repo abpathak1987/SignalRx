@@ -1,0 +1,56 @@
+<app-auth-layout heading="Welcome" tagline="Governed campaign metadata for pharma">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (errors().form; as message) {
+      <p class="form-error" role="alert" data-testid="login-error">{{ message }}</p>
+    }
+    <div class="field">
+      <label for="email">Email</label>
+      <input
+        id="email"
+        type="email"
+        formControlName="email"
+        autocomplete="username"
+        data-testid="login-email"
+        [attr.aria-invalid]="!!errors().fields['email']"
+        aria-describedby="email-error"
+      />
+      @if (errors().fields['email']; as message) {
+        <p id="email-error" class="field-error">{{ message }}</p>
+      }
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input
+        id="password"
+        type="password"
+        formControlName="password"
+        autocomplete="current-password"
+        data-testid="login-password"
+        [attr.aria-invalid]="!!errors().fields['password']"
+        aria-describedby="password-error"
+      />
+      @if (errors().fields['password']; as message) {
+        <p id="password-error" class="field-error">{{ message }}</p>
+      }
+    </div>
+    <button class="button" type="submit" data-testid="login-submit" [disabled]="busy()">
+      {{ busy() ? 'Logging in…' : 'Log in' }}
+    </button>
+  </form>
+
+  <hr />
+  <p class="by-invitation">
+    Need an account? Signal Rx is by invitation: ask your company's admin for a link.
+  </p>
+  <p class="back"><a routerLink="/login">Other ways to log in</a></p>
+
+  @if (demo(); as login) {
+    <p class="demo">
+      Just looking?
+      <button class="link-button" type="button" (click)="useDemo(login)">
+        Use the demo account</button
+      ><br />
+      {{ login.email }} / {{ login.password }}
+    </p>
+  }
+</app-auth-layout>

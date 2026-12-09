@@ -1,0 +1,242 @@
+:host {
+  --indeo-tint: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+
+  flex: 0 0 25rem;
+}
+
+aside {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  // A soft glow of the accent behind the top.
+  background:
+    radial-gradient(28rem 18rem at 50% -6rem, var(--indeo-tint), transparent) no-repeat,
+    var(--color-surface);
+  border-left: var(--border-width) solid var(--color-border);
+}
+
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+
+  app-indeo-icon {
+    font-size: 1.75rem;
+  }
+
+  h2 {
+    flex: 1;
+    font-size: 1.125rem;
+  }
+
+  .icon-button {
+    background: none;
+    border-color: transparent;
+    border-radius: 50%;
+
+    &:hover {
+      background: var(--indeo-tint);
+    }
+  }
+}
+
+.log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1rem;
+  overflow-y: auto;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.welcome {
+  max-width: 19rem;
+  margin: auto;
+  text-align: center;
+  color: var(--color-text-muted);
+
+  app-indeo-icon {
+    // The brand accent, lightened to stay clear on the dark tile.
+    --indeo-spark: #8fd6b4;
+
+    padding: 1.125rem;
+    font-size: 3rem;
+    color: #fff;
+    background: linear-gradient(135deg, var(--color-primary) 45%, var(--color-accent));
+    border-radius: 1.5rem;
+    box-shadow: 0 0.75rem 2rem color-mix(in srgb, var(--color-accent) 30%, transparent);
+  }
+
+  h3 {
+    margin: 1.25rem 0 0.375rem;
+    font-size: 1.5rem;
+    line-height: 1.3;
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+  }
+}
+
+.question,
+.answer {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.question {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 0.625rem 1rem;
+  margin-bottom: 1.25rem;
+  background: var(--indeo-tint);
+  border-radius: 1.25rem 1.25rem 0.25rem;
+}
+
+.reply {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+
+  > app-indeo-icon {
+    align-self: flex-start;
+    font-size: 1.5rem;
+  }
+
+  > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .form-error {
+    margin: 0;
+  }
+}
+
+.working {
+  color: var(--color-text-muted);
+}
+
+.draft {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.875rem 1rem;
+  margin-top: 0.875rem;
+  font-size: 0.875rem;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.125rem 0.5rem rgb(0 0 0 / 6%);
+
+  strong {
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .size {
+    padding: 0.125rem 0.625rem;
+    background: var(--indeo-tint);
+    border-radius: 1rem;
+  }
+
+  p {
+    flex-basis: 100%;
+    color: var(--color-text-muted);
+  }
+}
+
+form {
+  padding: 0.5rem 1rem 1rem;
+
+  p {
+    margin-top: 0.625rem;
+    font-size: 0.75rem;
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+}
+
+.composer {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  padding: 0.5rem;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-input-border);
+  border-radius: 1.75rem;
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 8%);
+
+  &:has(textarea:focus) {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent);
+  }
+}
+
+textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.5rem;
+  max-height: 12rem;
+  padding: 0.5rem 0.25rem 0.5rem 0.75rem;
+  font: inherit;
+  color: inherit;
+  resize: none;
+  background: none;
+  border: 0;
+  outline: 0; // the composer around it shows the focus
+  field-sizing: content; // grows with the text
+}
+
+.send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  color: #fff;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+
+  &:disabled {
+    color: var(--color-text-muted);
+    background: var(--color-background);
+    cursor: default;
+  }
+
+  svg {
+    width: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+// Keep the width equal to the one in indeo.ts.
+@media (max-width: 1100px) {
+  aside {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 20;
+    width: min(25rem, 100vw);
+    box-shadow: 0 0 3rem rgb(0 0 0 / 25%);
+  }
+}

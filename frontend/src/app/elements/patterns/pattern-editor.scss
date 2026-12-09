@@ -1,0 +1,141 @@
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+}
+
+.card {
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+
+  h2 {
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+  }
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+
+  .field {
+    flex: 1 1 14rem;
+    margin: 0;
+  }
+}
+
+.save {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  // In line with the inputs, also when there is an error below them.
+  height: 2.875rem;
+  margin: 1.5625rem 0 0 auto;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+
+  .button {
+    font-size: 1rem;
+  }
+
+  @media (max-width: 480px) {
+    margin-top: 0;
+  }
+}
+
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.part {
+  padding: 0.125rem 0.5rem;
+  overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  border-radius: var(--radius);
+}
+
+.hint,
+small {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+small {
+  display: block;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 0 1rem;
+  align-items: start;
+
+  @media (max-width: 800px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.add {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.5rem;
+
+  .button {
+    padding: 0.4375rem 0.75rem;
+  }
+
+  + .hint {
+    margin-top: 0.75rem;
+  }
+}
+
+.choice {
+  display: flex;
+  gap: 0.75rem;
+  cursor: pointer;
+
+  input {
+    margin-top: 0.1875rem;
+  }
+}
+
+ol {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+li {
+  padding: 1rem 0;
+  border-top: var(--border-width) solid var(--color-border);
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.heading {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+
+  > div {
+    flex: 1;
+  }
+
+  .icon-button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+h3 {
+  margin: 0;
+  font-size: 1rem;
+}

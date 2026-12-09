@@ -1,0 +1,36 @@
+.tags {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  max-width: 18rem;
+}
+
+.tag {
+  max-width: 100%;
+  padding: 0.125rem 0.625rem;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  color: var(--color-text);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  border-radius: 1rem;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.more {
+  padding: 0.125rem 0.625rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: inherit;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 1rem;
+  cursor: pointer;
+}

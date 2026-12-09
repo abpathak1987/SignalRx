@@ -1,0 +1,90 @@
+// Many columns scroll here, not the whole page.
+.scroll {
+  overflow-x: auto;
+}
+
+// Separate borders, because collapsed ones do not stay with the sticky row numbers.
+table {
+  border-spacing: 0;
+}
+
+th,
+td {
+  width: 16rem;
+  min-width: 16rem;
+  padding: 0;
+  background: var(--color-surface);
+  border: solid var(--color-border);
+  border-width: 0 var(--border-width) var(--border-width) 0;
+
+  @media (max-width: 480px) {
+    width: 13rem;
+    min-width: 13rem;
+  }
+}
+
+thead th {
+  border-top-width: var(--border-width);
+}
+
+.number {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 3.5rem;
+  min-width: 3.5rem;
+  padding-right: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  text-align: right;
+  color: var(--color-text-muted);
+  background: var(--color-background);
+  border-width: 0 var(--border-width) 0 0;
+
+  @media (max-width: 480px) {
+    width: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+
+thead .number {
+  border-top-width: 0;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  padding-right: 0.25rem;
+
+  input {
+    font-weight: 700;
+  }
+}
+
+input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 3rem;
+  padding: 0 0.75rem;
+  font: inherit;
+  color: inherit;
+  text-overflow: ellipsis;
+  background: none;
+  border: 0;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.invalid {
+  .number {
+    font-weight: 700;
+    color: var(--color-error);
+  }
+
+  td {
+    background: color-mix(in srgb, var(--color-error) 8%, var(--color-surface));
+  }
+}

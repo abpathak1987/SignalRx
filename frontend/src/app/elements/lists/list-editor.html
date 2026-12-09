@@ -1,0 +1,128 @@
+<app-breadcrumbs
+  section="Elements"
+  [parent]="kind.heading"
+  [parentLink]="overviewLink"
+  [page]="id() ? 'Edit' : 'Create'"
+/>
+<h1 class="visually-hidden">{{ (id() ? 'Edit ' : 'Create a ') + kind.noun }}</h1>
+
+@if (loadError() === 'missing') {
+  <p class="form-error" role="alert">
+    This {{ kind.noun }} does not exist. Someone may have deleted it.
+  </p>
+} @else if (loadError()) {
+  <p class="form-error" role="alert">
+    We could not load the {{ kind.noun }}.
+    <button class="link-button" type="button" (click)="load()">Try again</button>
+  </p>
+} @else if (loading()) {
+  <p>Loading…</p>
+} @else {
+  <div [inert]="busy()" data-testid="list-editor">
+    <div class="top">
+      <div class="title">
+        <input
+          class="name"
+          type="text"
+          [placeholder]="'Untitled ' + kind.noun"
+          maxlength="150"
+          autocomplete="off"
+          aria-label="List name"
+          aria-describedby="list-name-error"
+          data-testid="list-name"
+          [attr.aria-invalid]="!!errors().fields['name']"
+          [value]="name()"
+          (input)="name.set($any($event.target).value)"
+        />
+        @if (list()) {
+          <span class="pill" data-testid="list-type">{{ typeLabel() }}</span>
+        } @else {
+          <select
+            class="pill"
+            aria-label="Type"
+            aria-describedby="list-type-help"
+            data-testid="list-type"
+            (change)="changeType($any($event.target).value)"
+          >
+            @for (option of types; track option.id) {
+              <option [value]="option.id" [selected]="option.id === type()">
+                {{ option.label }}
+              </option>
+            }
+          </select>
+        }
+      </div>
+      <div class="tools">
+        <button
+          class="button button-secondary"
+          type="button"
+          data-testid="list-settings"
+          (click)="settingsOpen.set(true)"
+        >
+          Settings
+        </button>
+        <button
+          class="button"
+          type="button"
+          data-testid="list-save"
+          [disabled]="busy() || !changed()"
+          (click)="save()"
+        >
+          {{ busy() ? 'Saving…' : 'Save list' }}
+        </button>
+      </div>
+    </div>
+    @if (errors().fields['name']; as message) {
+      <p id="list-name-error" class="field-error" role="alert">{{ message }}</p>
+    }
+
+    <div class="facts">
+      @if (!list()) {
+        <p id="list-type-help">
+          @for (option of types; track option.id) {
+            @if (option.id === type()) {
+              {{ option.help }}
+            }
+          }
+          You cannot change the type after saving.
+        </p>
+      }
+      <span class="status" role="status" data-testid="list-status">
+        @if (list(); as saved) {
+          @if (changed()) {
+            Unsaved changes
+          } @else {
+            Saved {{ saved.updatedAt | date: 'MMM d, y, h:mm a' }}
+          }
+        } @else {
+          Never saved
+        }
+      </span>
+      <span class="pill" data-testid="list-columns">
+        {{ columnCount() }} {{ columnCount() === 1 ? 'column' : 'columns' }}
+      </span>
+      <span class="pill" data-testid="list-rows">
+        {{ rowCount() }} {{ rowCount() === 1 ? 'row' : 'rows' }}
+      </span>
+    </div>
+
+    @if (messages().length) {
+      <div class="form-error" role="alert" data-testid="list-error">
+        @for (message of messages(); track $index) {
+          <div>{{ message }}</div>
+        }
+      </div>
+    }
+    <app-list-grid [type]="type()" [(values)]="values" [invalidRows]="invalidRows()" />
+  </div>
+}
+
+@if (settingsOpen()) {
+  <app-list-settings
+    [description]="description()"
+    (applied)="applySettings($event)"
+    (closed)="settingsOpen.set(false)"
+  />
+}
+
+<app-unsaved-changes [changed]="changed()" [noun]="kind.noun" />

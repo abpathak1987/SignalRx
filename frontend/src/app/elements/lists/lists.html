@@ -1,0 +1,173 @@
+<app-page-header
+  [heading]="kind.heading"
+  description="Sets of allowed values that people choose from in a submission"
+  [icon]="kind.icon"
+/>
+
+<div class="toolbar">
+  <input
+    class="search"
+    type="search"
+    placeholder="Search"
+    [attr.aria-label]="'Search ' + kind.noun + 's'"
+    data-testid="lists-search"
+    [value]="overview.search()"
+    (input)="overview.search.set($any($event.target).value)"
+  />
+  <div class="tabs" role="group" aria-label="Type">
+    @for (tab of tabs; track tab.id) {
+      <button type="button" [attr.aria-pressed]="type() === tab.id" (click)="type.set(tab.id)">
+        {{ tab.label }}
+      </button>
+    }
+  </div>
+  @if (overview.items()) {
+    <span class="count" role="status" data-testid="lists-count">
+      {{ overview.visible().length }} {{ overview.visible().length === 1 ? 'item' : 'items' }}
+    </span>
+  }
+  <div class="tools">
+    @if (overview.selected().length) {
+      <button
+        class="button button-secondary"
+        type="button"
+        data-testid="lists-delete-selected"
+        (click)="overview.askToDelete(overview.selected())"
+      >
+        Delete {{ overview.selected().length }} selected
+      </button>
+    }
+    <app-column-picker
+      [columns]="columns"
+      [selected]="shownColumnIds()"
+      (applied)="applyColumns($event)"
+    />
+    <a
+      class="icon-button icon-button-primary"
+      routerLink="create"
+      [attr.aria-label]="'Create a ' + kind.noun"
+      [title]="'Create a ' + kind.noun"
+      data-testid="lists-create"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+    </a>
+  </div>
+</div>
+
+@if (overview.loadFailed()) {
+  <p class="form-error" role="alert">
+    We could not load the {{ kind.noun }}s.
+    <button class="link-button" type="button" (click)="overview.load()">Try again</button>
+  </p>
+} @else if (overview.items() === null) {
+  <p>Loading…</p>
+} @else {
+  <div class="table-card">
+    <table data-testid="lists">
+      <thead>
+        <tr>
+          <th class="check">
+            <input
+              type="checkbox"
+              [attr.aria-label]="'Select all ' + kind.noun + 's'"
+              [disabled]="!overview.visible().length"
+              [checked]="overview.allSelected()"
+              [indeterminate]="!overview.allSelected() && overview.selected().length > 0"
+              (change)="overview.toggleAll()"
+            />
+          </th>
+          @for (column of shownColumns(); track column.id) {
+            @if (column.sortKey; as key) {
+              <th [appSortHeader]="key" [overview]="overview" [class.name]="column.id === 'name'">
+                {{ column.label }}
+              </th>
+            } @else {
+              <th>{{ column.label }}</th>
+            }
+          }
+          <th class="actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (list of overview.visible(); track list.id) {
+          <tr [class.selected]="overview.isSelected(list)">
+            <td class="check">
+              <input
+                type="checkbox"
+                [attr.aria-label]="'Select ' + list.name"
+                [checked]="overview.isSelected(list)"
+                (change)="overview.toggle(list)"
+              />
+            </td>
+            @for (column of shownColumns(); track column.id) {
+              @switch (column.id) {
+                @case ('name') {
+                  <td class="name">
+                    <a [routerLink]="list.id">{{ list.name }}</a>
+                    @if (list.description) {
+                      <small>{{ list.description }}</small>
+                    }
+                  </td>
+                }
+                @case ('createdBy') {
+                  <td>{{ list.createdBy }}</td>
+                }
+                @case ('createdAt') {
+                  <td><app-timestamp [value]="list.createdAt" /></td>
+                }
+                @case ('updatedBy') {
+                  <td>{{ list.updatedBy }}</td>
+                }
+                @case ('updatedAt') {
+                  <td><app-timestamp [value]="list.updatedAt" /></td>
+                }
+                @case ('type') {
+                  <td>{{ typeLabel(list.type) }}</td>
+                }
+                @case ('fieldSets') {
+                  <td data-testid="list-field-sets">
+                    @for (name of list.fieldSets; track name) {
+                      <span class="tag">{{ name }}</span>
+                    } @empty {
+                      –
+                    }
+                  </td>
+                }
+                @default {
+                  <td>–</td>
+                }
+              }
+            }
+            <td class="actions">
+              <app-popover #menu [label]="'Actions for ' + list.name" testId="list-actions">
+                <svg trigger viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3" />
+                </svg>
+                <a class="menu-item" [routerLink]="list.id">Edit</a>
+                <button
+                  class="menu-item"
+                  type="button"
+                  (click)="menu.close(); overview.askToDelete([list])"
+                >
+                  Delete
+                </button>
+              </app-popover>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (!overview.items()?.length) {
+      <div class="empty" data-testid="lists-empty">
+        <p>There are no {{ kind.noun }}s yet.</p>
+        <a class="button" routerLink="create">Create the first {{ kind.noun }}</a>
+      </div>
+    } @else if (!overview.visible().length) {
+      <div class="empty">
+        <p>No {{ kind.noun }}s match your search.</p>
+      </div>
+    }
+  </div>
+}
+
+<app-delete-dialog [overview]="overview" [noun]="kind.noun" />
